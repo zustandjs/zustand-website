@@ -1,77 +1,38 @@
 ---
 title: Setup with Next.js
-description: How to set up Zustand stores per request in Next.js with the Pages Router and App Router
+description: How to set up Zustand in Next.js with the App Router and Pages Router, with a store per request or a global store that is never written on the server
 ---
 
-> [!NOTE]
-> We will be updating this guide soon based on our discussion in https://github.com/pmndrs/zustand/discussions/2740.
+[Next.js](https://nextjs.org) renders your components on the server and then hydrates them in the
+browser. That includes Client Components: a file marked `'use client'` still runs on the server to
+produce the initial HTML. Two things follow for Zustand:
 
-[Next.js](https://nextjs.org) is a popular server-side rendering framework for React that presents
-some unique challenges for using Zustand properly.
-Keep in mind that a Zustand store is a global
-variable (AKA module state), making it optional to use a `Context`.
-These challenges include:
+- **A module-level store is shared across requests.** A store created with `create` at the top of
+  a module lives as long as the server process. If anything writes to it on the server, the next
+  request, possibly from another user, sees that state.
+- **Server Components can't use the store.** They can't call hooks or read context, and they
+  aren't meant to hold state. Read data in Server Components and pass it to Client Components as
+  props instead.
 
-- **Per-request store:** A Next.js server can handle multiple requests simultaneously. This means
-  that the store should be created per request and should not be shared across requests.
-- **SSR friendly:** Next.js applications are rendered twice, first on the server
-  and again on the client. Having different outputs on both the client and the server will result
-  in "hydration errors." The store will have to be initialized on the server and then
-  re-initialized on the client with the same data in order to avoid that. Please read more about
-  that in our [SSR and Hydration](./ssr-and-hydration.md) guide.
-- **SPA routing friendly:** Next.js supports a hybrid model for client-side routing, which means
-  that in order to reset a store, we need to initialize it at the component level using a
-  `Context`.
-- **Server caching friendly:** Recent versions of Next.js (specifically applications using the App
-  Router architecture) support aggressive server caching. Due to our store being a **module state**,
-  it is completely compatible with this caching.
+There are two ways to set up a store that respect these rules:
 
-We have these general recommendations for the appropriate use of Zustand:
+| Setup                                                                            | Use it when                                                                                                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [A store per request, provided with context](#a-store-per-request) (recommended) | The initial state comes from the server (cookies, the user, route params, fetched data), or a store should belong to one route |
+| [A global store](#a-global-store)                                                | The initial state is always the same and the store is only updated in the browser                                              |
 
-- **No global stores** - Because the store should not be shared across requests, it should not be defined
-  as a global variable. Instead, the store should be created per request.
-- **React Server Components should not read from or write to the store** - RSCs cannot use hooks or context. They aren't
-  meant to be stateful. Having an RSC read from or write values to a global store violates the
-  architecture of Next.js.
+## A store per request
 
-## Creating a store per request
+Create the store inside a React component instead of at the top of a module. The server renders a
+new tree for every request, so every request gets its own store. Context passes the store down;
+it holds the store itself, not its state, so components still re-render only when the values they
+select change.
 
-Let's write our store factory function that will create a new store for each
-request.
+### Create a store factory
 
-```jsonc
-// tsconfig.json
-{
-  "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "preserve",
-    "incremental": true,
-    "plugins": [
-      {
-        "name": "next",
-      },
-    ],
-    "paths": {
-      "@/*": ["./src/*"],
-    },
-  },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"],
-}
-```
-
-> **Note:** Do not forget to remove all comments from your `tsconfig.json` file.
-
-## Initializing the store
+Export a function that creates the store from an initial state. Use
+[`createStore`](../../reference/apis/create-store.md) from `zustand/vanilla`, because the store is
+passed through context instead of being used as a global hook.
 
 ```ts title="src/stores/counter-store.ts"
 import { createStore } from 'zustand/vanilla'
@@ -100,9 +61,11 @@ export const createCounterStore = (initState: CounterState = defaultInitState) =
 }
 ```
 
-## Providing the store
+### Provide the store
 
-Let's use the `createCounterStore` in our component and share it using a context provider.
+The provider creates the store once, in a `useState` initializer, and accepts an optional
+`initState`. Components read from the store with [`useStore`](../../reference/hooks/use-store.md)
+through a `useCounterStore` hook.
 
 ```tsx title="src/providers/counter-store-provider.tsx"
 'use client'
@@ -110,66 +73,129 @@ Let's use the `createCounterStore` in our component and share it using a context
 import { type ReactNode, createContext, useState, useContext } from 'react'
 import { useStore } from 'zustand'
 
-import { type CounterStore, createCounterStore } from '@/stores/counter-store'
+import { type CounterState, type CounterStore, createCounterStore } from '@/stores/counter-store'
 
 export type CounterStoreApi = ReturnType<typeof createCounterStore>
 
 export const CounterStoreContext = createContext<CounterStoreApi | undefined>(undefined)
 
 export interface CounterStoreProviderProps {
+  initState?: CounterState
   children: ReactNode
 }
 
-export const CounterStoreProvider = ({ children }: CounterStoreProviderProps) => {
-  const [store] = useState(() => createCounterStore())
+export const CounterStoreProvider = ({ initState, children }: CounterStoreProviderProps) => {
+  const [store] = useState(() => createCounterStore(initState))
   return <CounterStoreContext.Provider value={store}>{children}</CounterStoreContext.Provider>
 }
 
 export const useCounterStore = <T,>(selector: (store: CounterStore) => T): T => {
   const counterStoreContext = useContext(CounterStoreContext)
   if (!counterStoreContext) {
-    throw new Error(`useCounterStore must be used within CounterStoreProvider`)
+    throw new Error('useCounterStore must be used within CounterStoreProvider')
   }
 
   return useStore(counterStoreContext, selector)
 }
 ```
 
-> **Note:** In this example, we ensure that this component is re-render-safe by creating it in a
-> `useState` initializer, so that the store is only created once. This component will only be
-> rendered once per request on the server, but might be re-rendered multiple times on the client if
-> there are stateful client components located above this component in the tree, or if this component
-> also contains other mutable state that causes a re-render.
+> [!NOTE]
+> The `useState` initializer runs only on the first render, so the store is created once per
+> mount: once per request on the server, and once in the browser. Re-renders of the provider, for
+> example when a parent's state changes, keep the same store. Don't create the store with
+> `useMemo`: React may discard memoized values and create a new store.
 
-## Using the store with different architectures
+The examples use the `@/*` path alias that `create-next-app` sets up; use relative imports if your
+project doesn't have it.
 
-There are two architectures for a Next.js application: the
-[Pages Router](https://nextjs.org/docs/pages/building-your-application/routing) and the
-[App Router](https://nextjs.org/docs/app/building-your-application/routing). The usage of Zustand on
-both architectures should be the same with slight differences related to each architecture.
+### Use the store in a component
 
-### Pages Router
+Components that read the store are Client Components:
 
-```tsx title="src/components/pages/home-page.tsx"
+```tsx title="src/components/counter.tsx"
+'use client'
+
 import { useCounterStore } from '@/providers/counter-store-provider'
 
-export const HomePage = () => {
-  const { count, incrementCount, decrementCount } = useCounterStore((state) => state)
+export const Counter = () => {
+  const count = useCounterStore((state) => state.count)
+  const incrementCount = useCounterStore((state) => state.incrementCount)
+  const decrementCount = useCounterStore((state) => state.decrementCount)
 
   return (
     <div>
       Count: {count}
       <hr />
       <button type="button" onClick={incrementCount}>
-        Increment Count
+        Increment count
       </button>
       <button type="button" onClick={decrementCount}>
-        Decrement Count
+        Decrement count
       </button>
     </div>
   )
 }
 ```
+
+### App Router
+
+To share one store across the whole app, render the provider in the root layout. The layout is a
+Server Component; it can render the provider, a Client Component, but not read the store itself.
+
+```tsx title="src/app/layout.tsx"
+import type { ReactNode } from 'react'
+
+import { CounterStoreProvider } from '@/providers/counter-store-provider'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <CounterStoreProvider>{children}</CounterStoreProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+```tsx title="src/app/page.tsx"
+import { Counter } from '@/components/counter'
+
+export default function Home() {
+  return <Counter />
+}
+```
+
+When the initial state comes from the server, load it in a Server Component and pass it to the
+provider. Rendering the provider in a page also scopes the store to that route: it's created when
+the page mounts and discarded when you navigate away.
+
+```tsx title="src/app/page.tsx"
+import { Counter } from '@/components/counter'
+import { CounterStoreProvider } from '@/providers/counter-store-provider'
+
+async function getInitialCount() {
+  // Read from a database, an API, cookies...
+  return 5
+}
+
+export default async function Home() {
+  const count = await getInitialCount()
+
+  return (
+    <CounterStoreProvider initState={{ count }}>
+      <Counter />
+    </CounterStoreProvider>
+  )
+}
+```
+
+Props passed from a Server Component to a Client Component must be serializable, so pass only
+data, never the store or its actions.
+
+### Pages Router
+
+Render the provider in `_app` to share one store across all pages:
 
 ```tsx title="src/pages/_app.tsx"
 import type { AppProps } from 'next/app'
@@ -186,105 +212,111 @@ export default function App({ Component, pageProps }: AppProps) {
 ```
 
 ```tsx title="src/pages/index.tsx"
-import { HomePage } from '@/components/pages/home-page'
+import { Counter } from '@/components/counter'
 
 export default function Home() {
-  return <HomePage />
+  return <Counter />
 }
 ```
 
-> **Note:** Creating a store per route would require creating and sharing the store
-> at page (route) component level. Try not to use this if you do not need to create
-> a store per route.
+To start from server data or to scope the store to one page, render the provider in the page and
+pass it the props from `getServerSideProps` or `getStaticProps`:
 
 ```tsx title="src/pages/index.tsx"
-import { CounterStoreProvider } from '@/providers/counter-store-provider'
-import { HomePage } from '@/components/pages/home-page'
+import type { GetServerSideProps, InferGetServerSidePropsType } from 'next'
 
-export default function Home() {
+import { Counter } from '@/components/counter'
+import { CounterStoreProvider } from '@/providers/counter-store-provider'
+
+export const getServerSideProps = (async () => {
+  // Read from a database, an API, cookies...
+  return { props: { count: 5 } }
+}) satisfies GetServerSideProps<{ count: number }>
+
+export default function Home({ count }: InferGetServerSidePropsType<typeof getServerSideProps>) {
   return (
-    <CounterStoreProvider>
-      <HomePage />
+    <CounterStoreProvider initState={{ count }}>
+      <Counter />
     </CounterStoreProvider>
   )
 }
 ```
 
-### App Router
+## A global store
 
-```tsx title="src/components/pages/home-page.tsx"
-'use client'
+A store created with `create` at module level is safe in Next.js as long as nothing writes to it
+on the server. Then its state on the server is always the initial state, so there is nothing to
+leak between requests. In practice, this means:
 
-import { useCounterStore } from '@/providers/counter-store-provider'
+- The initial state doesn't depend on the request. It is the same for every user.
+- The store is only updated from event handlers and effects, which run only in the browser. Never
+  call `setState` or an action while rendering, in a Server Component, or in a route handler.
 
-export const HomePage = () => {
-  const { count, incrementCount, decrementCount } = useCounterStore((state) => state)
+```ts title="src/stores/use-counter-store.ts"
+import { create } from 'zustand'
 
-  return (
-    <div>
-      Count: {count}
-      <hr />
-      <button type="button" onClick={incrementCount}>
-        Increment Count
-      </button>
-      <button type="button" onClick={decrementCount}>
-        Decrement Count
-      </button>
-    </div>
-  )
+type CounterStore = {
+  count: number
+  incrementCount: () => void
 }
+
+export const useCounterStore = create<CounterStore>()((set) => ({
+  count: 0,
+  incrementCount: () => set((state) => ({ count: state.count + 1 })),
+}))
 ```
 
-```tsx title="src/app/layout.tsx"
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import './globals.css'
+Marking this module with `'use client'` doesn't make it browser-only: Client Components are also
+rendered on the server, and they import the same module there.
 
-import { CounterStoreProvider } from '@/providers/counter-store-provider'
+If the initial state depends on the request, or a store should be reset when you leave a route,
+use [a store per request](#a-store-per-request) instead.
 
-const inter = Inter({ subsets: ['latin'] })
+### Prevent writes on the server
 
-export const metadata: Metadata = {
-  title: 'Create Next App',
-  description: 'Generated by create next app',
+The experimental `unstable_ssrSafe` middleware turns the rule above into an error. On the server,
+it replaces `set` and `setState` with functions that throw
+`Cannot set state of Zustand store in SSR`, so a write during server rendering fails loudly
+instead of leaking state. In the browser, the store works as usual.
+
+```ts title="src/stores/use-counter-store.ts"
+import { create } from 'zustand'
+import { unstable_ssrSafe as ssrSafe } from 'zustand/middleware'
+
+type CounterStore = {
+  count: number
+  incrementCount: () => void
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
-  return (
-    <html lang="en">
-      <body className={inter.className}>
-        <CounterStoreProvider>{children}</CounterStoreProvider>
-      </body>
-    </html>
-  )
-}
+export const useCounterStore = create<CounterStore>()(
+  ssrSafe((set) => ({
+    count: 0,
+    incrementCount: () => set((state) => ({ count: state.count + 1 })),
+  })),
+)
 ```
 
-```tsx title="src/app/page.tsx"
-import { HomePage } from '@/components/pages/home-page'
+> [!WARNING]
+> `unstable_ssrSafe` is experimental, and its name and behavior may change in a minor release.
+> Its second argument, `isSSR`, defaults to `typeof window === 'undefined'`.
 
-export default function Home() {
-  return <HomePage />
-}
-```
+## Avoid hydration errors
 
-> **Note:** Creating a store per route would require creating and sharing the store
-> at page (route) component level. Try not to use this if you do not need to create
-> a store per route.
+The first render in the browser must match the HTML from the server. With a store per request,
+create the browser store from the same `initState` the server used: that's what passing server
+data through props does. With either setup, don't read browser-only values such as `localStorage`
+or `window` during render. If you use the [`persist`](../../reference/middlewares/persist.md)
+middleware, see
+[Hydration mismatch errors with server-side rendering](../../reference/middlewares/persist.md#hydration-mismatch-errors-with-server-side-rendering).
 
-```tsx title="src/app/page.tsx"
-import { CounterStoreProvider } from '@/providers/counter-store-provider'
-import { HomePage } from '@/components/pages/home-page'
+For how server rendering and hydration work with Zustand outside of a framework, see
+[SSR and hydration](./ssr-and-hydration.md).
 
-export default function Home() {
-  return (
-    <CounterStoreProvider>
-      <HomePage />
-    </CounterStoreProvider>
-  )
-}
-```
+## See also
+
+- [SSR and hydration](./ssr-and-hydration.md): the same rules in a plain React server-rendering
+  setup.
+- [Initialize state with props](./initialize-state-with-props.md): more on creating stores from
+  props with context.
+- [`createStore`](../../reference/apis/create-store.md) and
+  [`useStore`](../../reference/hooks/use-store.md): the APIs used for a store per request.
