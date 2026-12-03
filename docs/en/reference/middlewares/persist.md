@@ -1330,8 +1330,6 @@ export function App() {
 }
 ```
 
-See also [pmndrs/zustand#938](https://github.com/pmndrs/zustand/issues/938).
-
 ### Hydration mismatch errors with server-side rendering
 
 In frameworks that render on the server (Next.js, Remix, etc.) you may see errors such as
@@ -1377,8 +1375,7 @@ export function Bears() {
 ```
 
 For another approach with a custom hook, see
-[Usage in Next.js](../integrations/persisting-store-data.md#usage-in-nextjs). See also
-[pmndrs/zustand#324](https://github.com/pmndrs/zustand/issues/324).
+[Usage in Next.js](../integrations/persisting-store-data.md#usage-in-nextjs).
 
 ### `Map`, `Set` or `Date` values come back as empty objects or strings after a reload
 
@@ -1433,7 +1430,6 @@ export const useTagsStore = create<TagsStore>()(
 For `Date`, see the example in [`createJSONStorage`](#createjsonstorage), or store a timestamp
 (`number`) instead. To serialize many types at once, use a library such as superjson, see
 [Persist `Map`s, `Set`s, `Date`s and other non-JSON types](../integrations/persisting-store-data.md#persist-maps-sets-dates-and-other-non-json-types).
-See also [pmndrs/zustand#618](https://github.com/pmndrs/zustand/issues/618).
 
 ### Persisted state is ignored after changing `version`
 

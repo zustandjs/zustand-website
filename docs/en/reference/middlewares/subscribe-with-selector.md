@@ -121,9 +121,7 @@ Here's the `html` code:
 
 `subscribeWithSelector` compares the previous and next selected values with `Object.is` by default.
 A selector that builds a new object or array, like `(state) => [state.x, state.y]`, returns a new
-reference on every change, so the listener runs even when `x` and `y` didn't change (see discussions
-[#1941](https://github.com/pmndrs/zustand/discussions/1941) and
-[#1846](https://github.com/pmndrs/zustand/discussions/1846)).
+reference on every change, so the listener runs even when `x` and `y` didn't change.
 
 Select a single value, or pass `shallow` as the `equalityFn` option to compare the selected object
 or array by its contents:
@@ -165,7 +163,7 @@ positionStore.getState().moveTo(10, 20) // The listener runs
 
 A listener only runs when the selected value changes, so it doesn't see the current value when you
 subscribe. Pass `fireImmediately: true` to also call it once right away, with the current value as
-both arguments (see discussion [#1320](https://github.com/pmndrs/zustand/discussions/1320)):
+both arguments:
 
 ```ts
 import { createStore } from 'zustand/vanilla'

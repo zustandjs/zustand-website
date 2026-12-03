@@ -301,8 +301,7 @@ export function SearchInput() {
 The wrapper object is recreated every time the selector runs, so React's `useSyncExternalStore`
 never gets the same snapshot twice. In development React logs
 `The result of getSnapshot should be cached to avoid an infinite loop`, then it keeps re-rendering
-until it throws `Maximum update depth exceeded`
-([#2863](https://github.com/pmndrs/zustand/issues/2863)).
+until it throws `Maximum update depth exceeded`.
 
 Wrap the selector with `useShallow`. It compares the new wrapper's properties with the previous
 one's and, when they are the same, returns the previous wrapper:

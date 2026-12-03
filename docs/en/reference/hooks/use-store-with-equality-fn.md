@@ -906,9 +906,7 @@ export default function App() {
 package. Zustand lists it as an optional peer dependency, so most package managers don't install it
 for you, and the build or test run fails with an error such as
 `Cannot find module 'use-sync-external-store/shim/with-selector'` or
-`Could not resolve "use-sync-external-store/shim/with-selector.js"`
-([#2853](https://github.com/pmndrs/zustand/discussions/2853),
-[#2791](https://github.com/pmndrs/zustand/discussions/2791)).
+`Could not resolve "use-sync-external-store/shim/with-selector.js"`.
 
 Install it next to `zustand`:
 

@@ -882,9 +882,7 @@ export default function App() {
 result between calls with `Object.is`. If the selector builds a new object or array every time it
 runs, React never sees a stable snapshot: in development it logs
 `The result of getSnapshot should be cached to avoid an infinite loop`, and then it keeps
-re-rendering until it throws `Maximum update depth exceeded`
-([#2863](https://github.com/pmndrs/zustand/issues/2863),
-[#1936](https://github.com/pmndrs/zustand/discussions/1936)).
+re-rendering until it throws `Maximum update depth exceeded`.
 
 ```tsx
 // Returns a new object on every call: infinite loop
@@ -938,8 +936,7 @@ See also [`useShallow` troubleshooting](./use-shallow.md#troubleshooting) and
 `useStore` only re-renders when the value returned by the selector changes according to
 `Object.is`. If an action mutates the current state in place (for example with `push`, by assigning
 to a nested property, or by calling `Map.prototype.set`) and then calls `set` with the same
-reference, the selected value is the same object as before, so nothing re-renders
-([#713](https://github.com/pmndrs/zustand/discussions/713)).
+reference, the selected value is the same object as before, so nothing re-renders.
 
 ```ts
 addTodo: (todo) => {
@@ -988,8 +985,7 @@ function Counter() {
 Create the store once: at module level for a global store, or lazily with `useState` (or
 `useRef`) for a store per component, and share it with
 [context](#using-scoped-non-global-vanilla-store-in-react). Don't use `useMemo` for this: React may
-discard memoized values and recreate the store
-([#3407](https://github.com/pmndrs/zustand/discussions/3407)).
+discard memoized values and recreate the store.
 
 ```tsx
 import { useState } from 'react'
