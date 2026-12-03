@@ -124,7 +124,7 @@ export default function Game() {
   const currentSquares = history[currentMove]
 
   function handlePlay(nextSquares) {
-    const nextHistory = [...history.slice(0, currentMove + 1), nextSquares]
+    const nextHistory = history.slice(0, currentMove + 1).concat([nextSquares])
     setHistory(nextHistory)
     setCurrentMove(nextHistory.length - 1)
   }
@@ -190,7 +190,7 @@ function calculateTurns(squares) {
 
 function calculateStatus(winner, turns, player) {
   if (!winner && !turns) return 'Draw'
-  if (winner) return `Winner ${winner}`
+  if (winner) return `Winner: ${winner}`
   return `Next player: ${player}`
 }
 ```
@@ -514,7 +514,7 @@ function calculateTurns(squares) {
 
 function calculateStatus(winner, turns, player) {
   if (!winner && !turns) return 'Draw'
-  if (winner) return `Winner ${winner}`
+  if (winner) return `Winner: ${winner}`
   return `Next player: ${player}`
 }
 ```
@@ -534,8 +534,8 @@ function handleClick(i) {
 }
 ```
 
-To let the players know when the game is over, you can display text such as `'Winner X'` or
-`'Winner O'`. To do that you'll add a `status` section to the `Board` component. The status will
+To let the players know when the game is over, you can display text such as `'Winner: X'` or
+`'Winner: O'`. To do that you'll add a `status` section to the `Board` component. The status will
 display the winner or draw if the game is over and if the game is ongoing you'll display which
 player's turn is next:
 
@@ -693,7 +693,7 @@ function calculateTurns(squares) {
 
 function calculateStatus(winner, turns, player) {
   if (!winner && !turns) return 'Draw'
-  if (winner) return `Winner ${winner}`
+  if (winner) return `Winner: ${winner}`
   return `Next player: ${player}`
 }
 ```
@@ -1087,7 +1087,7 @@ function calculateTurns(squares) {
 
 function calculateStatus(winner, turns, player) {
   if (!winner && !turns) return 'Draw'
-  if (winner) return `Winner ${winner}`
+  if (winner) return `Winner: ${winner}`
   return `Next player: ${player}`
 }
 ```
