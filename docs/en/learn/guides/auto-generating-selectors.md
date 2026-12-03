@@ -6,7 +6,7 @@ nav: 14
 
 We recommend using selectors when using either the properties or actions from the store. You can access values from the store like so:
 
-```ts
+```ts nocheck
 const bears = useBearStore((state) => state.bears)
 ```
 
@@ -14,14 +14,14 @@ However, writing these could be tedious. If that is the case for you, you can au
 
 ## Create the following function: `createSelectors`
 
-```ts
+```ts title="src/create-selectors.ts"
 import { StoreApi, UseBoundStore } from 'zustand'
 
 type WithSelectors<S> = S extends { getState: () => infer T }
   ? S & { use: { [K in keyof T]: () => T[K] } }
   : never
 
-const createSelectors = <S extends UseBoundStore<StoreApi<object>>>(_store: S) => {
+export const createSelectors = <S extends UseBoundStore<StoreApi<object>>>(_store: S) => {
   const store = _store as WithSelectors<typeof _store>
   store.use = {}
   for (const k of Object.keys(store.getState())) {
@@ -34,7 +34,7 @@ const createSelectors = <S extends UseBoundStore<StoreApi<object>>>(_store: S) =
 
 If you have a store like this:
 
-```ts
+```ts title="src/store.ts"
 import { create } from 'zustand'
 
 interface BearState {
@@ -43,7 +43,7 @@ interface BearState {
   increment: () => void
 }
 
-const useBearStoreBase = create<BearState>()((set) => ({
+export const useBearStoreBase = create<BearState>()((set) => ({
   bears: 0,
   increase: (by) => set((state) => ({ bears: state.bears + by })),
   increment: () => set((state) => ({ bears: state.bears + 1 })),
@@ -52,13 +52,16 @@ const useBearStoreBase = create<BearState>()((set) => ({
 
 Apply that function to your store:
 
-```ts
-const useBearStore = createSelectors(useBearStoreBase)
+```ts title="src/use-bear-store.ts"
+import { createSelectors } from './create-selectors'
+import { useBearStoreBase } from './store'
+
+export const useBearStore = createSelectors(useBearStoreBase)
 ```
 
 Now the selectors are auto generated and you can access them directly:
 
-```ts
+```ts nocheck
 // get the property
 const bears = useBearStore.use.bears()
 
@@ -70,14 +73,14 @@ const increment = useBearStore.use.increment()
 
 If you are using a vanilla store, use the following `createSelectors` function:
 
-```ts
+```ts title="src/create-selectors.ts"
 import { StoreApi, useStore } from 'zustand'
 
 type WithSelectors<S> = S extends { getState: () => infer T }
   ? S & { use: { [K in keyof T]: () => T[K] } }
   : never
 
-const createSelectors = <S extends StoreApi<object>>(_store: S) => {
+export const createSelectors = <S extends StoreApi<object>>(_store: S) => {
   const store = _store as WithSelectors<typeof _store>
   store.use = {}
   for (const k of Object.keys(store.getState())) {
@@ -90,7 +93,7 @@ const createSelectors = <S extends StoreApi<object>>(_store: S) => {
 
 The usage is the same as a React store. If you have a store like this:
 
-```ts
+```ts title="src/vanilla-store.ts"
 import { createStore } from 'zustand'
 
 interface BearState {
@@ -99,7 +102,7 @@ interface BearState {
   increment: () => void
 }
 
-const store = createStore<BearState>()((set) => ({
+export const store = createStore<BearState>()((set) => ({
   bears: 0,
   increase: (by) => set((state) => ({ bears: state.bears + by })),
   increment: () => set((state) => ({ bears: state.bears + 1 })),
@@ -108,13 +111,16 @@ const store = createStore<BearState>()((set) => ({
 
 Apply that function to your store:
 
-```ts
-const useBearStore = createSelectors(store)
+```ts title="src/use-bear-store.ts"
+import { createSelectors } from './create-selectors'
+import { store } from './vanilla-store'
+
+export const useBearStore = createSelectors(store)
 ```
 
 Now the selectors are auto generated and you can access them directly:
 
-```ts
+```ts nocheck
 // get the property
 const bears = useBearStore.use.bears()
 

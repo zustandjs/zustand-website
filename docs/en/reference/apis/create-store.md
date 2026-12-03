@@ -26,7 +26,7 @@ const someStore = createStore(stateCreatorFn)
 
 ### Signature
 
-```ts
+```ts nocheck
 createStore<T>()(stateCreatorFn: StateCreator<T, [], []>): StoreApi<T>
 ```
 
@@ -408,7 +408,7 @@ Here's the `html` code
 
 For example, this line mutates the state from a past render:
 
-```ts
+```ts nocheck
 personStore.getState().person.firstName = (event.target as any).value
 ```
 
@@ -416,7 +416,7 @@ The reliable way to get the behavior you're looking for is to create a new objec
 `setPerson`. But here you want to also copy the existing data into it because only one of the
 fields has changed:
 
-```ts
+```ts nocheck
 personStore.getState().setPerson({
   ...personStore.getState().person,
   firstName: (event.target as any).value, // New first name from the input

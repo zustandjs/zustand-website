@@ -26,12 +26,15 @@ const someState = useStoreWithEqualityFn(store, selectorFn, equalityFn)
   - [Using scoped (non-global) vanilla store in React](#using-scoped-non-global-vanilla-store-in-react)
   - [Using dynamic scoped (non-global) vanilla stores in React](#using-dynamic-scoped-non-global-vanilla-stores-in-react)
 - [Troubleshooting](#troubleshooting)
+  - [I get "Cannot find module 'use-sync-external-store/shim/with-selector'"](#i-get-cannot-find-module-use-sync-external-storeshimwith-selector)
+  - [My component re-renders on every store update even though the selected values didn't change](#my-component-re-renders-on-every-store-update-even-though-the-selected-values-didnt-change)
+  - [My component doesn't re-render after I update the state, or my state resets on every render](#my-component-doesnt-re-render-after-i-update-the-state-or-my-state-resets-on-every-render)
 
 ## Types
 
 ### Signature
 
-```ts
+```ts nocheck
 useStoreWithEqualityFn<T, U = T>(store: StoreApi<T>, selectorFn: (state: T) => U, equalityFn?: (a: U, b: U) => boolean): U
 ```
 
@@ -78,7 +81,7 @@ const positionStore = createStore<PositionStore>()((set) => ({
 Next, we'll create a `MovingDot` component that renders a div representing the dot. This component
 will use the store to track and update the dot's position.
 
-```tsx
+```tsx nocheck
 function MovingDot() {
   const position = useStoreWithEqualityFn(positionStore, (state) => state.position, shallow)
   const setPosition = useStoreWithEqualityFn(positionStore, (state) => state.setPosition, shallow)
@@ -116,7 +119,7 @@ function MovingDot() {
 
 Finally, we'll render the `MovingDot` component in our `App` component.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return <MovingDot />
 }
@@ -210,7 +213,7 @@ const createCounterStore = () => {
 Next, we'll create a factory function that manages the creation and retrieval of counter stores.
 This allows each tab to have its own independent counter.
 
-```ts
+```ts nocheck
 const defaultCounterStores = new Map<string, ReturnType<typeof createCounterStore>>()
 
 const createCounterStoreFactory = (counterStores: typeof defaultCounterStores) => {
@@ -228,7 +231,7 @@ const getOrCreateCounterStoreByKey = createCounterStoreFactory(defaultCounterSto
 Now, let's build the Tabs component, where users can switch between tabs and increment each tab's
 counter.
 
-```tsx
+```tsx nocheck
 function Tabs() {
   const [currentTabIndex, setCurrentTabIndex] = useState(0)
   const counterState = useStoreWithEqualityFn(
@@ -296,7 +299,7 @@ function Tabs() {
 Finally, we'll create the `App` component, which renders the tabs and their respective counters.
 The counter state is managed independently for each tab.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return <Tabs />
 }
@@ -414,6 +417,8 @@ First, let's set up a store that will hold the position of the dot on the screen
 store to manage `x` and `y` coordinates and provide an action to update these coordinates.
 
 ```ts
+import { createStore } from 'zustand'
+
 type PositionStoreState = { position: { x: number; y: number } }
 
 type PositionStoreActions = {
@@ -433,7 +438,7 @@ const createPositionStore = () => {
 Next, we'll create a context and a provider component to pass down the store through the React
 component tree. This allows each `MovingDot` component to have its own independent state.
 
-```tsx
+```tsx nocheck
 const PositionStoreContext = createContext<ReturnType<typeof createPositionStore> | null>(null)
 
 function PositionStoreProvider({ children }: { children: ReactNode }) {
@@ -445,7 +450,7 @@ function PositionStoreProvider({ children }: { children: ReactNode }) {
 To simplify accessing the store, we'll create a React custom hook, `usePositionStore`. This hook
 will read the store from the context and allow us to select specific parts of the state.
 
-```ts
+```ts nocheck
 function usePositionStore<U>(selector: (state: PositionStore) => U) {
   const store = useContext(PositionStoreContext)
 
@@ -460,7 +465,7 @@ function usePositionStore<U>(selector: (state: PositionStore) => U) {
 Now, let's create the `MovingDot` component, which will render a dot that follows the mouse cursor
 within its container.
 
-```tsx
+```tsx nocheck
 function MovingDot({ color }: { color: string }) {
   const position = usePositionStore((state) => state.position)
   const setPosition = usePositionStore((state) => state.setPosition)
@@ -502,7 +507,7 @@ function MovingDot({ color }: { color: string }) {
 Finally, we'll bring everything together in the `App` component, where we render two `MovingDot`
 components, each with its own independent state.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return (
     <div style={{ display: 'flex' }}>
@@ -614,6 +619,8 @@ First, we'll create a factory function that generates a store for managing the c
 Each tab will have its own instance of this store.
 
 ```ts
+import { createStore } from 'zustand'
+
 type CounterState = {
   count: number
 }
@@ -635,7 +642,7 @@ const createCounterStore = () => {
 Next, we'll create a factory function that manages the creation and retrieval of counter stores.
 This allows each tab to have its own independent counter.
 
-```ts
+```ts nocheck
 const createCounterStoreFactory = (
   counterStores: Map<string, ReturnType<typeof createCounterStore>>,
 ) => {
@@ -651,7 +658,7 @@ const createCounterStoreFactory = (
 Next, we need a way to manage and access these stores throughout our app. We'll use React's context
 for this.
 
-```tsx
+```tsx nocheck
 const CounterStoresContext = createContext<Map<
   string,
   ReturnType<typeof createCounterStore>
@@ -667,7 +674,7 @@ const CounterStoresProvider = ({ children }: { children: ReactNode }) => {
 Now, we'll create a custom hook, `useCounterStore`, that lets us access the correct store for a
 given tab.
 
-```tsx
+```tsx nocheck
 const useCounterStore = <U,>(key: string, selector: (state: CounterStore) => U) => {
   const stores = useContext(CounterStoresContext)
 
@@ -687,7 +694,7 @@ const useCounterStore = <U,>(key: string, selector: (state: CounterStore) => U) 
 Now, let's build the Tabs component, where users can switch between tabs and increment each tab's
 counter.
 
-```tsx
+```tsx nocheck
 function Tabs() {
   const [currentTabIndex, setCurrentTabIndex] = useState(0)
   const counterState = useCounterStore(`tab-${currentTabIndex}`, (state) => state)
@@ -751,7 +758,7 @@ function Tabs() {
 Finally, we'll create the `App` component, which renders the tabs and their respective counters.
 The counter state is managed independently for each tab.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return (
     <CounterStoresProvider>
@@ -893,4 +900,88 @@ export default function App() {
 
 ## Troubleshooting
 
-TBD
+### I get "Cannot find module 'use-sync-external-store/shim/with-selector'"
+
+`zustand/traditional` imports `useSyncExternalStoreWithSelector` from the `use-sync-external-store`
+package. Zustand lists it as an optional peer dependency, so most package managers don't install it
+for you, and the build or test run fails with an error such as
+`Cannot find module 'use-sync-external-store/shim/with-selector'` or
+`Could not resolve "use-sync-external-store/shim/with-selector.js"`
+([#2853](https://github.com/pmndrs/zustand/discussions/2853),
+[#2791](https://github.com/pmndrs/zustand/discussions/2791)).
+
+Install it next to `zustand`:
+
+```sh
+npm install use-sync-external-store
+```
+
+If you only need `useStore`, import it from `zustand` instead: it uses React's built-in
+`useSyncExternalStore` and needs no extra package.
+
+### My component re-renders on every store update even though the selected values didn't change
+
+Unlike [`useStore`](./use-store.md#i-get-maximum-update-depth-exceeded-or-the-result-of-getsnapshot-should-be-cached),
+`useStoreWithEqualityFn` caches the selector result for the current state, so a selector that
+returns a new object doesn't cause an infinite loop. But without an equality function, the new
+result is compared with the previous one using `Object.is`. After **any** state update the selector
+builds a new object, the comparison fails, and the component re-renders, even when the values it
+uses are the same.
+
+```tsx nocheck
+// Re-renders whenever anything in the store changes
+const { x, y } = useStoreWithEqualityFn(positionStore, (state) => ({
+  x: state.position.x,
+  y: state.position.y,
+}))
+```
+
+Pass an equality function as the third argument. [`shallow`](../apis/shallow.md) works for
+selectors that return an object or array of top-level values:
+
+```tsx
+import { createStore } from 'zustand'
+import { shallow } from 'zustand/shallow'
+import { useStoreWithEqualityFn } from 'zustand/traditional'
+
+type PositionStore = {
+  position: { x: number; y: number }
+  color: string
+  setColor: (color: string) => void
+}
+
+const positionStore = createStore<PositionStore>()((set) => ({
+  position: { x: 0, y: 0 },
+  color: 'red',
+  setColor: (color) => set({ color }),
+}))
+
+function Coordinates() {
+  // Re-renders only when x or y change, not when color changes
+  const { x, y } = useStoreWithEqualityFn(
+    positionStore,
+    (state) => ({ x: state.position.x, y: state.position.y }),
+    shallow,
+  )
+
+  return (
+    <p>
+      {x}, {y}
+    </p>
+  )
+}
+```
+
+`shallow` only compares top-level values. If the selector returns nested objects that are recreated
+on every update, see
+[Comparing objects returns `false` even if they are identical](../apis/shallow.md#comparing-objects-returns-false-even-if-they-are-identical).
+
+### My component doesn't re-render after I update the state, or my state resets on every render
+
+These problems have the same causes and fixes as with `useStore`: see
+[My component doesn't re-render after I update the state](./use-store.md#my-component-doesnt-re-render-after-i-update-the-state)
+and
+[My state resets on every render, or updates seem to do nothing](./use-store.md#my-state-resets-on-every-render-or-updates-seem-to-do-nothing).
+An equality function doesn't help with the first one: if an action mutates an object in place, the
+previous and next selections are the same reference, so any equality function reports them as
+equal.

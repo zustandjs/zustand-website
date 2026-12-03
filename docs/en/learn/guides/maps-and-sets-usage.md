@@ -6,11 +6,40 @@ nav: 8
 
 Map and Set are mutable data structures. To use them in Zustand, you must create new instances when updating.
 
+The snippets below assume a store like this one, where `foo` is a `Map` and `bar` is a `Set`:
+
+```ts
+import { create } from 'zustand'
+
+interface CollectionsState {
+  foo: Map<string, string>
+  bar: Set<string>
+  setFoo: (key: string, value: string) => void
+  toggleBar: (item: string) => void
+}
+
+const useSomeStore = create<CollectionsState>()((set) => ({
+  foo: new Map(),
+  bar: new Set(),
+  setFoo: (key, value) =>
+    set((state) => ({
+      foo: new Map(state.foo).set(key, value),
+    })),
+  toggleBar: (item) =>
+    set((state) => {
+      const next = new Set(state.bar)
+      if (next.has(item)) next.delete(item)
+      else next.add(item)
+      return { bar: next }
+    }),
+}))
+```
+
 ## Map
 
 ### Reading a Map
 
-```ts
+```ts nocheck
 const foo = useSomeStore((state) => state.foo)
 ```
 
@@ -18,7 +47,7 @@ const foo = useSomeStore((state) => state.foo)
 
 Always create a new Map instance:
 
-```ts
+```ts nocheck
 // Update single entry
 set((state) => ({
   foo: new Map(state.foo).set(key, value),
@@ -47,7 +76,7 @@ set({ foo: new Map() })
 
 ### Reading a Set
 
-```ts
+```ts nocheck
 const bar = useSomeStore((state) => state.bar)
 ```
 
@@ -55,7 +84,7 @@ const bar = useSomeStore((state) => state.bar)
 
 Always create a new Set instance:
 
-```ts
+```ts nocheck
 // Add item
 set((state) => ({
   bar: new Set(state.bar).add(item),
@@ -83,7 +112,7 @@ set({ bar: new Set() })
 
 Zustand detects changes by comparing references. Mutating a Map or Set doesn't change its reference:
 
-```ts
+```ts nocheck
 // ❌ Wrong - same reference, no re-render
 set((state) => {
   state.foo.set(key, value)
@@ -100,7 +129,7 @@ set((state) => ({
 
 Provide type hints when initializing empty Maps and Sets:
 
-```ts
+```ts nocheck
 {
   ids: new Set([] as string[]),
   users: new Map([] as [string, User][])

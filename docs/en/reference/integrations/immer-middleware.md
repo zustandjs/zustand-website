@@ -9,6 +9,9 @@ to use immutable state in a more convenient way.
 Also, with Immer, you can simplify handling
 immutable data structures in Zustand.
 
+This guide shows how to set it up and use it. For the signature and the exact type of `set` with
+Immer, see the [`immer` reference](../middlewares/immer.md).
+
 ## Installation
 
 In order to use the Immer middleware in Zustand,
@@ -104,25 +107,17 @@ export const useTodoStore = create<State & Actions>()(
 )
 ```
 
-## Gotchas
+## Common problems
 
-In this section, you will find some things
-that you need to keep in mind when using Zustand with Immer.
+When using Zustand with Immer, make sure you follow
+[the rules of Immer](https://immerjs.github.io/immer/pitfalls). The most common problems, with
+their fixes, are covered in the reference's Troubleshooting section:
 
-### My subscriptions aren't being called
-
-If you are using Immer,
-make sure you are actually following
-[the rules of Immer](https://immerjs.github.io/immer/pitfalls).
-
-For example, you have to add `[immerable] = true` for
-[class objects](https://immerjs.github.io/immer/complex-objects) to work.
-If you don't do this, Immer will still mutate the object,
-but not as a proxy, so it will also update the current state.
-Zustand checks if the state has actually changed,
-so since both the current state and the next state are
-equal (if you don't do it correctly),
-Zustand will skip calling the subscriptions.
+- [An updater both returns a value and mutates the draft](../middlewares/immer.md#error-an-immer-producer-returned-a-new-value-and-modified-its-draft)
+- [Using `Map` or `Set` in the state requires `enableMapSet()`](../middlewares/immer.md#error-the-plugin-for-mapset-has-not-been-loaded-into-immer)
+- [Subscriptions aren't called after updating a class instance](../middlewares/immer.md#subscribers-arent-called-after-updating-a-class-instance)
+  (add `[immerable] = true` to the class)
+- [Mutating state outside of `set` throws because the state is frozen](../middlewares/immer.md#error-cannot-add-property-object-is-not-extensible)
 
 ## Demos
 

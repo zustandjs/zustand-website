@@ -8,20 +8,20 @@ In cases where [dependency injection](https://en.wikipedia.org/wiki/Dependency_i
 
 ## Store creator with `createStore`
 
-```ts
+```ts title="src/bear-store.ts"
 import { createStore } from 'zustand'
 
-interface BearProps {
+export interface BearProps {
   bears: number
 }
 
-interface BearState extends BearProps {
+export interface BearState extends BearProps {
   addBear: () => void
 }
 
-type BearStore = ReturnType<typeof createBearStore>
+export type BearStore = ReturnType<typeof createBearStore>
 
-const createBearStore = (initProps?: Partial<BearProps>) => {
+export const createBearStore = (initProps?: Partial<BearProps>) => {
   const DEFAULT_PROPS: BearProps = {
     bears: 0,
   }
@@ -35,19 +35,23 @@ const createBearStore = (initProps?: Partial<BearProps>) => {
 
 ## Creating a context with `React.createContext`
 
-```ts
+```ts title="src/bear-context.ts"
 import { createContext } from 'react'
+import type { BearStore } from './bear-store'
 
 export const BearContext = createContext<BearStore | null>(null)
 ```
 
 ## Basic component usage
 
-```tsx
+```tsx title="src/app.tsx"
 // Provider implementation
 import { useState } from 'react'
+import { createBearStore } from './bear-store'
+import { BearContext } from './bear-context'
+import { BasicConsumer } from './basic-consumer'
 
-function App() {
+export function App() {
   const [store] = useState(() => createBearStore())
   return (
     <BearContext.Provider value={store}>
@@ -57,12 +61,13 @@ function App() {
 }
 ```
 
-```tsx
+```tsx title="src/basic-consumer.tsx"
 // Consumer component
 import { useContext } from 'react'
 import { useStore } from 'zustand'
+import { BearContext } from './bear-context'
 
-function BasicConsumer() {
+export function BasicConsumer() {
   const store = useContext(BearContext)
   if (!store) throw new Error('Missing BearContext.Provider in the tree')
 
@@ -82,13 +87,15 @@ function BasicConsumer() {
 
 ### Wrapping the context provider
 
-```tsx
+```tsx title="src/bear-provider.tsx"
 // Provider wrapper
 import { useState, type PropsWithChildren } from 'react'
+import { createBearStore, type BearProps } from './bear-store'
+import { BearContext } from './bear-context'
 
 type BearProviderProps = PropsWithChildren<BearProps>
 
-function BearProvider({ children, ...props }: BearProviderProps) {
+export function BearProvider({ children, ...props }: BearProviderProps) {
   const [store] = useState(() => createBearStore(props))
   return <BearContext.Provider value={store}>{children}</BearContext.Provider>
 }
@@ -96,21 +103,25 @@ function BearProvider({ children, ...props }: BearProviderProps) {
 
 ### Extracting context logic into a custom hook
 
-```tsx
+```ts title="src/use-bear-context.ts"
 // Mimic the hook returned by `create`
 import { useContext } from 'react'
 import { useStore } from 'zustand'
+import type { BearState } from './bear-store'
+import { BearContext } from './bear-context'
 
-function useBearContext<T>(selector: (state: BearState) => T): T {
+export function useBearContext<T>(selector: (state: BearState) => T): T {
   const store = useContext(BearContext)
   if (!store) throw new Error('Missing BearContext.Provider in the tree')
   return useStore(store, selector)
 }
 ```
 
-```tsx
+```tsx title="src/common-consumer.tsx"
 // Consumer usage of the custom hook
-function CommonConsumer() {
+import { useBearContext } from './use-bear-context'
+
+export function CommonConsumer() {
   const bears = useBearContext((s) => s.bears)
   const addBear = useBearContext((s) => s.addBear)
   return (
@@ -124,12 +135,13 @@ function CommonConsumer() {
 
 ### Optionally use memoized selector for stable outputs
 
-```tsx
+```tsx title="src/common-consumer.tsx"
 import { useShallow } from 'zustand/react/shallow'
+import { useBearContext } from './use-bear-context'
 
 const meals = ['Salmon', 'Berries', 'Nuts']
 
-function CommonConsumer() {
+export function CommonConsumer() {
   const bearMealsOrder = useBearContext(
     useShallow((s) =>
       Array.from({ length: s.bears }).map((_, index) => meals.at(index % meals.length)),
@@ -150,12 +162,14 @@ function CommonConsumer() {
 
 ### Optionally allow using a custom equality function
 
-```tsx
+```ts title="src/use-bear-context.ts"
 // Allow custom equality function by using useStoreWithEqualityFn instead of useStore
 import { useContext } from 'react'
 import { useStoreWithEqualityFn } from 'zustand/traditional'
+import type { BearState } from './bear-store'
+import { BearContext } from './bear-context'
 
-function useBearContext<T>(
+export function useBearContext<T>(
   selector: (state: BearState) => T,
   equalityFn?: (left: T, right: T) => boolean,
 ): T {
@@ -167,9 +181,12 @@ function useBearContext<T>(
 
 ### Complete example
 
-```tsx
+```tsx title="src/app.tsx"
 // Provider wrapper & custom hook consumer
-function App2() {
+import { BearProvider } from './bear-provider'
+import { CommonConsumer } from './common-consumer'
+
+export function App() {
   return (
     <BearProvider bears={2}>
       <CommonConsumer />

@@ -13,10 +13,18 @@ restarts.
 const nextStateCreatorFn = persist(stateCreatorFn, persistOptions)
 ```
 
+This page is the API reference for `persist`. For a task-oriented walkthrough (choosing a storage
+engine, React Native, IndexedDB, Next.js, syncing tabs), see
+[Persisting store data](../integrations/persisting-store-data.md).
+
 - [Types](#types)
   - [Signature](#signature)
   - [Mutator](#mutator)
 - [Reference](#reference)
+  - [Options](#options)
+  - [Persist API](#persist-api)
+  - [`createJSONStorage`](#createjsonstorage)
+  - [Storage types](#storage-types)
 - [Usage](#usage)
   - [Persisting a state](#persisting-a-state)
   - [Persisting a state partially](#persisting-a-state-partially)
@@ -30,13 +38,16 @@ const nextStateCreatorFn = persist(stateCreatorFn, persistOptions)
 
 ### Signature
 
-```ts
+```ts nocheck
 persist<T, U = T>(stateCreatorFn: StateCreator<T, [], []>, persistOptions: PersistOptions<T, U>): StateCreator<T, [['zustand/persist', U]], []>
 ```
 
+`T` is the store's state and `U` is the shape that is actually written to storage (what
+[`partialize`](#partialize) returns). `U` defaults to `T`.
+
 ### Mutator
 
-```ts
+```ts nocheck
 ;['zustand/persist', U]
 ```
 
@@ -48,34 +59,286 @@ persist<T, U = T>(stateCreatorFn: StateCreator<T, [], []>, persistOptions: Persi
 
 - `stateCreatorFn`: A function that takes `set` function, `get` function and `store` as arguments.
   Usually, you will return an object with the methods you want to expose.
-- `persistOptions`: An object to define storage options.
-  - `name`: A unique name of the item for your store in the storage.
-  - **optional** `storage`: A `PersistStorage` object used to read and write the persisted state.
-    Defaults to `createJSONStorage(() => localStorage)`. The getter function passed to
-    `createJSONStorage` is evaluated lazily (only when the storage is first accessed), which
-    prevents errors in environments where storage APIs like `localStorage` are unavailable at
-    module evaluation time — for example, during server-side rendering (SSR).
-    > **Warning:** `createJSONStorage` relies on `JSON.parse` and `JSON.stringify` and does not
-    > perform any runtime validation. The value read from storage is cast directly to your state
-    > type without checking its shape, so corrupt, stale, or tampered data will not be caught at
-    > runtime. For production use, implement a custom `PersistStorage` that validates the
-    > deserialized value — for example with a schema validation library such as
-    > [Zod](https://zod.dev).
-  - **optional** `partialize`: A function to filter state fields before persisting it.
-  - **optional** `onRehydrateStorage`: A function or function returning a function that allows
-    custom logic before and after state rehydration.
-  - **optional** `version`: A version number for the persisted state. If the stored state version
-    doesn't match, it won't be used.
-  - **optional** `migrate`: A function to migrate persisted state if a version mismatch occurs.
-  - **optional** `merge`: A function for custom logic when merging persisted state with the current
-    state during rehydration. Defaults to a shallow merge.
-  - **optional** `skipHydration`: Defaults to `false`. If `true`, the middleware won't
-    automatically rehydrate the state on initialization. Call the `rehydrate` function manually in this
-    case. This is useful for server-side rendering (SSR) applications.
+- `persistOptions`: An object to define storage options. Only [`name`](#name) is required. See
+  [Options](#options).
 
 #### Returns
 
-`persist` returns a state creator function.
+`persist` returns a state creator function. The resulting store gets an extra
+[`persist`](#persist-api) property, and `setState` also returns whatever the storage's `setItem`
+returns (for example a `Promise` with an asynchronous storage).
+
+### Options
+
+The `persistOptions` object has the type `PersistOptions<S, PersistedState = S>`, which you can
+import with `import type { PersistOptions } from 'zustand/middleware'`. In the types below, `S` is
+your store's state and `PersistedState` is the shape written to storage.
+
+#### `name`
+
+> Type: `string` (required)
+
+The key used to store your state in the storage, so it must be unique.
+
+#### `storage`
+
+> Type: `PersistStorage<PersistedState> | undefined`
+
+> Default: `createJSONStorage(() => window.localStorage)`
+
+The storage the state is read from and written to. Use [`createJSONStorage`](#createjsonstorage)
+to build one from any engine that implements [`StateStorage`](#storage-types) (`getItem`,
+`setItem` and `removeItem`), such as `localStorage`, `sessionStorage` or React Native's
+`AsyncStorage`. The storage can be synchronous or asynchronous; with an asynchronous storage, the
+store is hydrated after it has been created (see [Troubleshooting](#troubleshooting)).
+
+`createJSONStorage` calls its getter inside a `try`/`catch`. If the getter throws (for example
+`localStorage` is not defined during server-side rendering), there is no storage: the store works
+without persistence and every update logs a warning that the storage is currently unavailable.
+
+> [!WARNING]
+> `createJSONStorage` relies on `JSON.parse` and `JSON.stringify` and does not perform any runtime
+> validation. The value read from storage is cast directly to your state type without checking its
+> shape, so corrupt, stale, or tampered data will not be caught at runtime. For production use,
+> consider a custom `PersistStorage` that validates the deserialized value, for example with a
+> schema validation library such as [Zod](https://zod.dev).
+
+#### `partialize`
+
+> Type: `(state: S) => PersistedState`
+
+> Default: `(state) => state`
+
+Picks the part of the state that is written to storage. Fields that are left out are not stored,
+and keep their initial value after a reload.
+
+```ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type FormStore = {
+  draft: string
+  theme: 'light' | 'dark'
+  isSubmitting: boolean
+  setDraft: (draft: string) => void
+}
+
+// Keep only specific fields
+export const useFormStore = create<FormStore>()(
+  persist(
+    (set) => ({
+      draft: '',
+      theme: 'light',
+      isSubmitting: false,
+      setDraft: (draft) => set({ draft }),
+    }),
+    {
+      name: 'form-storage',
+      partialize: (state) => ({ draft: state.draft, theme: state.theme }),
+    },
+  ),
+)
+
+// Or leave specific fields out
+export const useOtherFormStore = create<FormStore>()(
+  persist(
+    (set) => ({
+      draft: '',
+      theme: 'light',
+      isSubmitting: false,
+      setDraft: (draft) => set({ draft }),
+    }),
+    {
+      name: 'other-form-storage',
+      partialize: ({ isSubmitting, ...rest }) => rest,
+    },
+  ),
+)
+```
+
+#### `onRehydrateStorage`
+
+> Type: `(state: S) => ((state?: S, error?: unknown) => void) | void`
+
+Called when hydration starts, before the storage is read, with the current (not yet hydrated)
+state. It can return a function that is called when hydration finishes, with the hydrated state,
+or with `undefined` and the error if hydration failed.
+
+```ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+export const useBearStore = create<{ bears: number }>()(
+  persist(() => ({ bears: 0 }), {
+    name: 'bear-storage',
+    onRehydrateStorage: (state) => {
+      console.log('hydration starts', state)
+
+      // optional
+      return (state, error) => {
+        if (error) {
+          console.log('an error happened during hydration', error)
+        } else {
+          console.log('hydration finished', state)
+        }
+      }
+    },
+  }),
+)
+```
+
+#### `version`
+
+> Type: `number`
+
+> Default: `0`
+
+The version of the persisted state, written next to it in storage. When the stored version is a
+number that differs from this one, the stored state is passed to [`migrate`](#migrate). If there
+is no `migrate` function, the stored state is **not** used: the store keeps its initial state,
+`console.error` reports that the state couldn't be migrated, and the stored value is overwritten on
+the next update. Bump the version when you make a breaking change to the persisted shape (e.g.,
+renaming a field).
+
+#### `migrate`
+
+> Type: `(persistedState: unknown, version: number) => PersistedState | PromiseLike<PersistedState>`
+
+> Default: `undefined`
+
+Migrates a stored state whose version doesn't match [`version`](#version). It receives the stored
+state and the stored version, and must return a state compatible with the current version (or a
+promise of one). The migrated state is merged into the store and written back to storage. See
+[Persisting a state through versioning and migrations](#persisting-a-state-through-versioning-and-migrations).
+
+#### `merge`
+
+> Type: `(persistedState: unknown, currentState: S) => S`
+
+> Default: `(persistedState, currentState) => ({ ...currentState, ...persistedState })`
+
+Combines the stored state with the current state during hydration. `persistedState` is
+`undefined` when nothing usable was stored.
+
+The default is a shallow merge, which might not be enough if you persist nested objects. For
+instance, if the storage contains `{ foo: { bar: 0 } }` but your store's initial state is
+`{ foo: { bar: 0, baz: 1 } }`, the shallow merge replaces `foo` as a whole and `baz` is lost. Use a
+deep merge instead, as shown in
+[Persisting a state with nested objects](#persisting-a-state-with-nested-objects).
+
+#### `skipHydration`
+
+> Type: `boolean`
+
+> Default: `false`
+
+By default, the store is hydrated when it is created. If `skipHydration` is `true`, the initial
+hydration doesn't happen and you have to call [`rehydrate()`](#persist-api) yourself. This is
+useful in server-rendered apps, where you want to hydrate only after the first client render. See
+[Persisting a state and hydrating it manually](#persisting-a-state-and-hydrating-it-manually) and
+[Troubleshooting](#hydration-mismatch-errors-with-server-side-rendering).
+
+### Persist API
+
+A store created with `persist` has a `persist` property. You can use it from inside or outside of
+a React component (for example `useBoundStore.persist.rehydrate()`).
+
+```ts nocheck
+store.persist: {
+  setOptions: (options: Partial<PersistOptions<S, PersistedState>>) => void
+  clearStorage: () => void
+  rehydrate: () => Promise<void>
+  hasHydrated: () => boolean
+  onHydrate: (listener: (state: S) => void) => () => void
+  onFinishHydration: (listener: (state: S) => void) => () => void
+  getOptions: () => Partial<PersistOptions<S, PersistedState>>
+}
+```
+
+- `getOptions()`: Returns the current options, e.g. `store.persist.getOptions().name`.
+- `setOptions(options)`: Merges `options` into the current options. For example, change the key
+  with `setOptions({ name: 'new-name' })` or the storage with
+  `setOptions({ storage: createJSONStorage(() => sessionStorage) })`.
+- `clearStorage()`: Removes the item stored under [`name`](#name). The in-memory state is not
+  changed.
+- `rehydrate()`: Reads the storage and hydrates the store again. Returns a promise that resolves
+  when hydration has finished.
+- `hasHydrated()`: A non-reactive getter that returns `true` once hydration has finished. It
+  becomes `false` again while a [`rehydrate()`](#persist-api) is running.
+- `onHydrate(listener)`: Calls `listener` with the current state whenever hydration starts.
+  Returns an unsubscribe function.
+- `onFinishHydration(listener)`: Calls `listener` with the hydrated state whenever hydration
+  finishes. Returns an unsubscribe function.
+
+### `createJSONStorage`
+
+> Type:
+> `createJSONStorage<S, R = unknown>(getStorage: () => StateStorage<R>, options?: JsonStorageOptions): PersistStorage<S, unknown> | undefined`
+
+Creates a [`storage`](#storage) from any engine that stores strings. `getStorage` returns the
+engine (an object with `getItem`, `setItem` and `removeItem`, see [`StateStorage`](#storage-types));
+it is called once, and if it throws, `createJSONStorage` returns `undefined`.
+
+`options` customizes serialization: `options.replacer` is passed to `JSON.stringify` and
+`options.reviver` is passed to `JSON.parse`. Both have the type
+`(key: string, value: unknown) => unknown`.
+
+```ts
+import { createJSONStorage } from 'zustand/middleware'
+
+type DateState = { someDate: Date }
+
+const storage = createJSONStorage<DateState>(() => sessionStorage, {
+  replacer: (key, value) => {
+    // `JSON.stringify` calls `Date.prototype.toJSON()` before the replacer,
+    // so a Date is already an ISO `string` here
+    if (key === 'someDate') return { type: 'date', value }
+    return value
+  },
+  reviver: (key, value) => {
+    if (
+      typeof value === 'object' &&
+      value !== null &&
+      'type' in value &&
+      value.type === 'date' &&
+      'value' in value &&
+      typeof value.value === 'string'
+    ) {
+      return new Date(value.value)
+    }
+    return value
+  },
+})
+```
+
+### Storage types
+
+All of these types can be imported from `zustand/middleware`.
+
+```ts nocheck
+// An engine that stores strings, such as localStorage or AsyncStorage
+interface StateStorage<R = unknown> {
+  getItem: (name: string) => string | null | PromiseLike<string | null>
+  setItem: (name: string, value: string) => R
+  removeItem: (name: string) => R
+}
+
+// What persist writes: your (partialized) state and its version
+type StorageValue<S> = {
+  state: S
+  version?: number
+}
+
+// What the `storage` option expects
+interface PersistStorage<S, R = unknown> {
+  getItem: (name: string) => StorageValue<S> | null | PromiseLike<StorageValue<S> | null>
+  setItem: (name: string, value: StorageValue<S>) => R
+  removeItem: (name: string) => R
+}
+```
+
+Implement `PersistStorage` directly when you don't want JSON serialization at all, for example to
+use [superjson](../integrations/persisting-store-data.md#persist-maps-sets-dates-and-other-non-json-types).
 
 ## Usage
 
@@ -114,7 +377,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts
+```ts nocheck
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -129,7 +392,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts
+```ts nocheck
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -242,7 +505,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts
+```ts nocheck
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -257,7 +520,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts
+```ts nocheck
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.context.position.x}px, ${state.context.position.y}px)`
 }
@@ -337,11 +600,9 @@ Here's the `html` code:
 
 ### Persisting a state with custom storage
 
-> **Note:** `createJSONStorage` is a convenience helper suited for quick prototyping. It uses
-> `JSON.parse`/`JSON.stringify` without runtime validation, so unexpected or corrupted data in
-> storage is not caught. For production applications, implement a custom `PersistStorage` that
-> validates the persisted value, for example using a schema validation library like
-> [Zod](https://zod.dev).
+> [!NOTE]
+> `createJSONStorage` does not validate what it reads from storage. See the warning in
+> [`storage`](#storage).
 
 In this mini tutorial, we'll create a simple position-tracking system using a vanilla store, where
 the position state is persisted in the URL's search parameters. This approach allows state
@@ -381,11 +642,14 @@ const removeSearchParam = (key: string) => {
 ```
 
 To use the URL search parameters as storage, we define a `searchParamsStorage` object with
-`getItem`, `setItem`, and `removeItem` methods. These methods map to our custom functions that
+`getItem`, `setItem`, and `removeItem` methods (the [`StateStorage`](#storage-types) interface).
+These methods map to our custom functions that
 manipulate search parameters.
 
-```ts
-const searchParamsStorage = {
+```ts nocheck
+import type { StateStorage } from 'zustand/middleware'
+
+const searchParamsStorage: StateStorage = {
   getItem: (key: string) => getSearchParam(key),
   setItem: (key: string, value: string) => updateSearchParam(key, value),
   removeItem: (key: string) => removeSearchParam(key),
@@ -396,7 +660,7 @@ Now, we initialize the vanilla store using the `persist` middleware, specifying 
 our custom storage. Instead of the default `localStorage` or `sessionStorage`, we'll persist the
 position data in the URL search parameters.
 
-```ts
+```ts nocheck
 import { createStore } from 'zustand/vanilla'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
@@ -424,7 +688,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts
+```ts nocheck
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -439,7 +703,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts
+```ts nocheck
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -454,7 +718,7 @@ persists the position in the URL's search parameters.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
 
 type PositionStoreState = { position: { x: number; y: number } }
 
@@ -491,7 +755,7 @@ const removeSearchParam = (key: string) => {
   updateSearchParams(searchParams)
 }
 
-const searchParamsStorage = {
+const searchParamsStorage: StateStorage = {
   getItem: (key: string) => getSearchParam(key),
   setItem: (key: string, value: string) => updateSearchParam(key, value),
   removeItem: (key: string) => removeSearchParam(key),
@@ -567,7 +831,7 @@ Next, we use `persist` middleware to handle state persistence. We also add a mig
 handle changes between versions. In this example, we `migrate` the state from `version` 0 (where
 `x` and `y` are separate) to `version` 1, where they are combined into a `position` object.
 
-```ts
+```ts nocheck
 migrate: (persisted: any, version) => {
   if (version === 0) {
     persisted.position = { x: persisted.x, y: persisted.y }
@@ -581,7 +845,7 @@ migrate: (persisted: any, version) => {
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts
+```ts nocheck
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -596,7 +860,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts
+```ts nocheck
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -737,7 +1001,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts
+```ts nocheck
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -752,7 +1016,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts
+```ts nocheck
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -872,7 +1136,7 @@ const positionStore = createStore<PositionStore>()(
 Since we skipped hydration in the initial setup, we will manually rehydrate the state. Here, we're
 using `setTimeout` to simulate a delayed rehydration.
 
-```ts
+```ts nocheck
 setTimeout(() => {
   positionStore.persist.rehydrate()
 }, 2000)
@@ -880,7 +1144,7 @@ setTimeout(() => {
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts
+```ts nocheck
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -895,7 +1159,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts
+```ts nocheck
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -968,4 +1232,257 @@ Here's the `html` code:
 
 ## Troubleshooting
 
-TBD
+### The UI shows the default state first, then jumps to the persisted state
+
+With an asynchronous storage (such as React Native's `AsyncStorage` or IndexedDB), hydration
+finishes in a later microtask, after the store has been created. Until then, the store holds its
+initial state, so the first render shows default values (for example, your app may think the user
+is logged out). With a synchronous storage such as `localStorage`, the store is already hydrated
+when it is created.
+
+If your UI depends on persisted values, wait until hydration has finished. Use
+[`hasHydrated`](#persist-api) together with [`onHydrate`](#persist-api) and
+[`onFinishHydration`](#persist-api):
+
+```tsx
+import { useEffect, useState } from 'react'
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type SessionStore = {
+  token: string | null
+  setToken: (token: string | null) => void
+}
+
+export const useSessionStore = create<SessionStore>()(
+  persist(
+    (set) => ({
+      token: null,
+      setToken: (token) => set({ token }),
+    }),
+    { name: 'session-storage' },
+  ),
+)
+
+export const useHydration = () => {
+  const [hydrated, setHydrated] = useState(false)
+
+  useEffect(() => {
+    // Only needed if you also call `rehydrate()` manually
+    const unsubHydrate = useSessionStore.persist.onHydrate(() => setHydrated(false))
+    const unsubFinishHydration = useSessionStore.persist.onFinishHydration(() => setHydrated(true))
+
+    setHydrated(useSessionStore.persist.hasHydrated())
+
+    return () => {
+      unsubHydrate()
+      unsubFinishHydration()
+    }
+  }, [])
+
+  return hydrated
+}
+
+export function App() {
+  const hydrated = useHydration()
+  const token = useSessionStore((state) => state.token)
+
+  if (!hydrated) return <p>Loading...</p>
+
+  return <p>{token ? 'Logged in' : 'Logged out'}</p>
+}
+```
+
+Alternatively, keep a flag in the store and set it from [`onRehydrateStorage`](#onrehydratestorage).
+Leave the flag out of storage with [`partialize`](#partialize):
+
+```tsx
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type SessionStore = {
+  token: string | null
+  _hasHydrated: boolean
+  setHasHydrated: (hasHydrated: boolean) => void
+}
+
+export const useSessionStore = create<SessionStore>()(
+  persist(
+    (set) => ({
+      token: null,
+      _hasHydrated: false,
+      setHasHydrated: (hasHydrated) => set({ _hasHydrated: hasHydrated }),
+    }),
+    {
+      name: 'session-storage',
+      partialize: (state) => ({ token: state.token }),
+      onRehydrateStorage: (state) => () => state.setHasHydrated(true),
+    },
+  ),
+)
+
+export function App() {
+  const hasHydrated = useSessionStore((state) => state._hasHydrated)
+
+  if (!hasHydrated) return <p>Loading...</p>
+
+  return <p>Ready</p>
+}
+```
+
+See also [pmndrs/zustand#938](https://github.com/pmndrs/zustand/issues/938).
+
+### Hydration mismatch errors with server-side rendering
+
+In frameworks that render on the server (Next.js, Remix, etc.) you may see errors such as
+"Text content does not match server-rendered HTML" or "Hydration failed because the initial UI does
+not match what was rendered on the server".
+
+There is no `localStorage` on the server, so the server renders the initial state. In the browser,
+a synchronous storage hydrates the store as soon as it is created, so the first client render uses
+the persisted state and doesn't match the server's HTML.
+
+Make the first client render use the initial state too: set [`skipHydration`](#skiphydration) and
+call [`rehydrate()`](#persist-api) after the component has mounted.
+
+```tsx
+import { useEffect } from 'react'
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type BearStore = {
+  bears: number
+  addBear: () => void
+}
+
+export const useBearStore = create<BearStore>()(
+  persist(
+    (set) => ({
+      bears: 0,
+      addBear: () => set((state) => ({ bears: state.bears + 1 })),
+    }),
+    { name: 'bear-storage', skipHydration: true },
+  ),
+)
+
+export function Bears() {
+  const bears = useBearStore((state) => state.bears)
+
+  useEffect(() => {
+    void useBearStore.persist.rehydrate()
+  }, [])
+
+  return <p>{bears} bears</p>
+}
+```
+
+For another approach with a custom hook, see
+[Usage in Next.js](../integrations/persisting-store-data.md#usage-in-nextjs). See also
+[pmndrs/zustand#324](https://github.com/pmndrs/zustand/issues/324).
+
+### `Map`, `Set` or `Date` values come back as empty objects or strings after a reload
+
+The default storage serializes with `JSON.stringify`, which turns a `Map` or a `Set` into `{}` and
+a `Date` into a string. `JSON.parse` doesn't turn them back, so after a reload your state holds
+plain values with the wrong type. (Functions are never written to storage, but that's fine: the
+default [`merge`](#merge) keeps the functions from your initial state.)
+
+Convert these values with the `replacer` and `reviver` options of
+[`createJSONStorage`](#createjsonstorage):
+
+```ts
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+
+type TagsStore = {
+  tags: Set<string>
+  counts: Map<string, number>
+}
+
+type Tagged = { __type: 'Map' | 'Set'; value: unknown[] }
+
+const isTagged = (value: unknown): value is Tagged =>
+  typeof value === 'object' && value !== null && '__type' in value && 'value' in value
+
+export const useTagsStore = create<TagsStore>()(
+  persist(
+    () => ({
+      tags: new Set<string>(),
+      counts: new Map<string, number>(),
+    }),
+    {
+      name: 'tags-storage',
+      storage: createJSONStorage(() => localStorage, {
+        replacer: (_key, value) => {
+          if (value instanceof Map) return { __type: 'Map', value: Array.from(value.entries()) }
+          if (value instanceof Set) return { __type: 'Set', value: Array.from(value) }
+          return value
+        },
+        reviver: (_key, value) => {
+          if (!isTagged(value)) return value
+          return value.__type === 'Map'
+            ? new Map(value.value as [unknown, unknown][])
+            : new Set(value.value)
+        },
+      }),
+    },
+  ),
+)
+```
+
+For `Date`, see the example in [`createJSONStorage`](#createjsonstorage), or store a timestamp
+(`number`) instead. To serialize many types at once, use a library such as superjson, see
+[Persist `Map`s, `Set`s, `Date`s and other non-JSON types](../integrations/persisting-store-data.md#persist-maps-sets-dates-and-other-non-json-types).
+See also [pmndrs/zustand#618](https://github.com/pmndrs/zustand/issues/618).
+
+### Persisted state is ignored after changing `version`
+
+The console shows "State loaded from storage couldn't be migrated since no migrate function was
+provided", and the store starts with its initial state.
+
+When the stored [`version`](#version) differs from the one in your options and there is no
+[`migrate`](#migrate) function, `persist` ignores the stored state. The old value is overwritten
+the next time the state changes, so it's lost for good.
+
+Add a `migrate` function that turns every older version into the current shape. Here, version 0
+stored `x` and `y` at the top level, and version 1 stores them in `position`:
+
+```ts
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type PositionStore = {
+  position: { x: number; y: number }
+  setPosition: (position: PositionStore['position']) => void
+}
+
+type PersistedPosition = Pick<PositionStore, 'position'>
+
+type PersistedPositionV0 = { x: number; y: number }
+
+export const usePositionStore = create<PositionStore>()(
+  persist(
+    (set) => ({
+      position: { x: 0, y: 0 },
+      setPosition: (position) => set({ position }),
+    }),
+    {
+      name: 'position-storage',
+      version: 1,
+      partialize: (state): PersistedPosition => ({ position: state.position }),
+      migrate: (persistedState, version) => {
+        if (version === 0) {
+          const { x, y } = persistedState as PersistedPositionV0
+          return { position: { x, y } }
+        }
+
+        return persistedState as PersistedPosition
+      },
+    },
+  ),
+)
+```
+
+The same applies when you change a default value in your initial state: the default
+[`merge`](#merge) lets stored values win over initial ones, so existing users keep the old value
+until you bump `version` and return the new value from `migrate`.

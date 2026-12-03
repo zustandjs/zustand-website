@@ -62,8 +62,7 @@ The mock provided below will enable the relevant test runner to reset the Zustan
 This shared code was added to avoid code duplication in our demo since we use the same counter store
 creator for both implementations, with and without `Context` API — `createStore` and `create`, respectively.
 
-```ts
-// shared/counter-store-creator.ts
+```ts title="shared/counter-store-creator.ts"
 import { type StateCreator } from 'zustand'
 
 export type CounterStore = {
@@ -81,14 +80,14 @@ export const counterStoreCreator: StateCreator<CounterStore> = (set) => ({
 
 In the next steps we are going to set up our Jest environment in order to mock Zustand.
 
-```ts
-// __mocks__/zustand.ts
+```ts title="__mocks__/zustand.ts"
 import { act } from '@testing-library/react'
 import type * as ZustandExportedTypes from 'zustand'
 export * from 'zustand'
 
-const { create: actualCreate, createStore: actualCreateStore } =
-  jest.requireActual<typeof ZustandExportedTypes>('zustand')
+const { create: actualCreate, createStore: actualCreateStore } = jest.requireActual(
+  'zustand',
+) as typeof ZustandExportedTypes
 
 // a variable to hold reset functions for all stores declared in the app
 export const storeResetFns = new Set<() => void>()
@@ -139,13 +138,11 @@ afterEach(() => {
 })
 ```
 
-```ts
-// setup-jest.ts
+```ts title="setup-jest.ts"
 import '@testing-library/jest-dom'
 ```
 
-```ts
-// jest.config.ts
+```ts title="jest.config.ts" nocheck
 import type { JestConfigWithTsJest } from 'ts-jest'
 
 const config: JestConfigWithTsJest = {
@@ -169,14 +166,14 @@ In the next steps we are going to set up our Vitest environment in order to mock
 > directory under `./src`. The end result would be `./src/__mocks__`, rather than `./__mocks__`.
 > Creating `__mocks__` directory in the wrong place can lead to issues when using Vitest.
 
-```ts
-// __mocks__/zustand.ts
+```ts title="__mocks__/zustand.ts"
 import { act } from '@testing-library/react'
 import type * as ZustandExportedTypes from 'zustand'
 export * from 'zustand'
 
-const { create: actualCreate, createStore: actualCreateStore } =
-  await vi.importActual<typeof ZustandExportedTypes>('zustand')
+const { create: actualCreate, createStore: actualCreateStore } = (await vi.importActual(
+  'zustand',
+)) as typeof ZustandExportedTypes
 
 // a variable to hold reset functions for all stores declared in the app
 export const storeResetFns = new Set<() => void>()
@@ -230,8 +227,7 @@ afterEach(() => {
 > **Note**: without [globals configuration](https://vitest.dev/config/#globals) enabled, we need
 > to add `import { afterEach, vi } from 'vitest'` at the top.
 
-```ts
-// global.d.ts
+```ts title="global.d.ts" nocheck
 /// <reference types="vite/client" />
 /// <reference types="vitest/globals" />
 ```
@@ -239,8 +235,7 @@ afterEach(() => {
 > **Note**: without [globals configuration](https://vitest.dev/config/#globals) enabled, we do
 > need to remove `/// <reference types="vitest/globals" />`.
 
-```ts
-// setup-vitest.ts
+```ts title="setup-vitest.ts"
 import '@testing-library/jest-dom/vitest'
 
 vi.mock('zustand') // to make it work like Jest (auto-mocking)
@@ -249,8 +244,7 @@ vi.mock('zustand') // to make it work like Jest (auto-mocking)
 > **Note**: without [globals configuration](https://vitest.dev/config/#globals) enabled, we need
 > to add `import { vi } from 'vitest'` at the top.
 
-```ts
-// vitest.config.ts
+```ts title="vitest.config.ts" nocheck
 import { defineConfig, mergeConfig } from 'vitest/config'
 import viteConfig from './vite.config'
 
@@ -274,8 +268,7 @@ In the next examples we are going to use `useCounterStore`.
 
 > **Note**: all of these examples are written using TypeScript.
 
-```ts
-// shared/counter-store-creator.ts
+```ts title="shared/counter-store-creator.ts"
 import { type StateCreator } from 'zustand'
 
 export type CounterStore = {
@@ -289,8 +282,7 @@ export const counterStoreCreator: StateCreator<CounterStore> = (set) => ({
 })
 ```
 
-```ts
-// stores/use-counter-store.ts
+```ts title="stores/use-counter-store.ts"
 import { create } from 'zustand'
 
 import { type CounterStore, counterStoreCreator } from '../shared/counter-store-creator'
@@ -298,8 +290,7 @@ import { type CounterStore, counterStoreCreator } from '../shared/counter-store-
 export const useCounterStore = create<CounterStore>()(counterStoreCreator)
 ```
 
-```tsx
-// contexts/use-counter-store-context.tsx
+```tsx title="contexts/use-counter-store-context.tsx"
 import { type ReactNode, createContext, useContext, useState } from 'react'
 import { createStore } from 'zustand'
 import { useStoreWithEqualityFn } from 'zustand/traditional'
@@ -337,8 +328,7 @@ export const useCounterStoreContext = <T,>(selector: UseCounterStoreContextSelec
 }
 ```
 
-```tsx
-// components/counter/counter.tsx
+```tsx title="components/counter/counter.tsx"
 import { useCounterStore } from '../../stores/use-counter-store'
 
 export function Counter() {
@@ -354,13 +344,11 @@ export function Counter() {
 }
 ```
 
-```ts
-// components/counter/index.ts
+```ts title="components/counter/index.ts"
 export * from './counter'
 ```
 
-```tsx
-// components/counter/counter.test.tsx
+```tsx title="components/counter/counter.test.tsx"
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -392,8 +380,7 @@ const renderCounter = () => {
 }
 ```
 
-```tsx
-// components/counter-with-context/counter-with-context.tsx
+```tsx title="components/counter-with-context/counter-with-context.tsx"
 import {
   CounterStoreProvider,
   useCounterStoreContext,
@@ -420,13 +407,11 @@ export const CounterWithContext = () => {
 }
 ```
 
-```ts
-// components/counter-with-context/index.ts
+```ts title="components/counter-with-context/index.ts"
 export * from './counter-with-context'
 ```
 
-```tsx
-// components/counter-with-context/counter-with-context.test.tsx
+```tsx title="components/counter-with-context/counter-with-context.test.tsx"
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -467,8 +452,7 @@ In the next examples we are going to use `useCounterStore`.
 
 > **Note**: all of these examples are written using TypeScript.
 
-```ts
-// shared/counter-store-creator.ts
+```ts title="shared/counter-store-creator.ts"
 import { type StateCreator } from 'zustand'
 
 export type CounterStore = {
@@ -482,8 +466,7 @@ export const counterStoreCreator: StateCreator<CounterStore> = (set) => ({
 })
 ```
 
-```ts
-// stores/use-counter-store.ts
+```ts title="stores/use-counter-store.ts"
 import { create } from 'zustand'
 
 import { type CounterStore, counterStoreCreator } from '../shared/counter-store-creator'
@@ -491,8 +474,7 @@ import { type CounterStore, counterStoreCreator } from '../shared/counter-store-
 export const useCounterStore = create<CounterStore>()(counterStoreCreator)
 ```
 
-```tsx
-// contexts/use-counter-store-context.tsx
+```tsx title="contexts/use-counter-store-context.tsx"
 import { type ReactNode, createContext, useContext, useState } from 'react'
 import { createStore } from 'zustand'
 import { useStoreWithEqualityFn } from 'zustand/traditional'
@@ -530,8 +512,7 @@ export const useCounterStoreContext = <T,>(selector: UseCounterStoreContextSelec
 }
 ```
 
-```tsx
-// components/counter/counter.tsx
+```tsx title="components/counter/counter.tsx"
 import { useCounterStore } from '../../stores/use-counter-store'
 
 export function Counter() {
@@ -547,13 +528,11 @@ export function Counter() {
 }
 ```
 
-```ts
-// components/counter/index.ts
+```ts title="components/counter/index.ts"
 export * from './counter'
 ```
 
-```tsx
-// components/counter/counter.test.tsx
+```tsx title="components/counter/counter.test.tsx"
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -585,8 +564,7 @@ const renderCounter = () => {
 }
 ```
 
-```tsx
-// components/counter-with-context/counter-with-context.tsx
+```tsx title="components/counter-with-context/counter-with-context.tsx"
 import {
   CounterStoreProvider,
   useCounterStoreContext,
@@ -613,13 +591,12 @@ export const CounterWithContext = () => {
 }
 ```
 
-```ts
-// components/counter-with-context/index.ts
+```ts title="components/counter-with-context/index.ts"
 export * from './counter-with-context'
 ```
 
-```tsx
-// components/counter-with-context/counter-with-context.test.tsx
+```tsx title="components/counter-with-context/counter-with-context.test.tsx"
+import type { ReactNode } from 'react'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -657,7 +634,7 @@ describe('CounterWithContext', () => {
 
 const renderCounterWithContext = (store: CounterStoreApi) => {
   return render(<Counter />, {
-    wrapper: ({ children }) => (
+    wrapper: ({ children }: { children: ReactNode }) => (
       <CounterStoreContext.Provider value={store}>{children}</CounterStoreContext.Provider>
     ),
   })

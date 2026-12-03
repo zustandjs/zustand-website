@@ -201,7 +201,7 @@ const useBearStore = create<BearState>()(
 
 Just make sure you are using them immediately inside `create` so as to make the contextual inference work. Doing something even remotely fancy like the following `myMiddlewares` would require more advanced types.
 
-```ts
+```ts nocheck
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
 
@@ -220,13 +220,13 @@ const useBearStore = create<BearState>()(
 )
 ```
 
-Also, we recommend using `devtools` middleware as last as possible. For example, when you use it with `immer` as a middleware, it should be `devtools(immer(...))` and not `immer(devtools(...))`. This is because `devtools` mutates the `setState` and adds a type parameter on it, which could get lost if other middleware (like `immer`) also mutate `setState` before `devtools`. Hence using `devtools` at the end makes sure that no middleware mutates `setState` before it.
+Also, we recommend using `devtools` middleware as last as possible. For example, when you use it with `immer` as a middleware, prefer `devtools(immer(...))` over `immer(devtools(...))`. `devtools` mutates `setState` and adds an extra parameter to it (the action name). Zustand's own middleware (such as `immer`) forward that extra argument, so in Zustand 5 both orders type-check, but `devtools(immer(...))` is the convention used throughout these docs. If you write a middleware that replaces `setState`, forward any extra arguments (`(state, replace, ...rest)`) so the action name isn't lost.
 
 ## Authoring middleware and advanced usage
 
 Imagine you had to write this hypothetical middleware.
 
-```ts
+```ts nocheck
 import { create } from 'zustand'
 
 const foo = (f, bar) => (set, get, store) => {
@@ -248,7 +248,7 @@ If you are eager to know what the answer is to this particular problem then you 
 
 If the value of the `replace` flag is not known at compile time and is determined dynamically, you might face issues. To handle this, you can use a workaround by annotating the `replace` parameter with the parameters of the `setState` function:
 
-```ts
+```ts nocheck
 const replaceFlag = Math.random() > 0.5
 const args = [{ bears: 5 }, replaceFlag] as Parameters<typeof useBearStore.setState>
 useBearStore.setState(...args)
@@ -343,7 +343,7 @@ type Foo = <
   bar: A,
 ) => StateCreator<T, Mps, [['foo', A], ...Mcs]>
 
-declare module 'zustand' {
+declare module 'zustand/vanilla' {
   interface StoreMutators<S, A> {
     foo: Write<Cast<S, object>, { foo: A }>
   }
@@ -387,14 +387,18 @@ interface BearState {
 
 const useBearStore = create<
   BearState,
-  [
-    ['zustand/devtools', never],
-    ['zustand/persist', BearState],
-  ]
->(devtools(persist((set) => ({
-  bears: 0,
-  increase: (by) => set((state) => ({ bears: state.bears + by })),
-}), { name: 'bearStore' }))
+  [['zustand/devtools', never], ['zustand/persist', BearState]]
+>(
+  devtools(
+    persist(
+      (set) => ({
+        bears: 0,
+        increase: (by) => set((state) => ({ bears: state.bears + by })),
+      }),
+      { name: 'bearStore' },
+    ),
+  ),
+)
 ```
 
 ### Slices pattern

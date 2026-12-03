@@ -80,7 +80,7 @@ Similar to React or Redux, the normal approach is to copy each level of the
 state object. This is done with the spread operator `...`, and by manually
 merging that in with the new state values. Like so:
 
-```ts
+```ts nocheck
   normalInc: () =>
     set((state) => ({
       deep: {
@@ -108,7 +108,7 @@ React, Redux and of course, Zustand!
 You can use Immer to shorten your state updates for deeply nested objects. Let's
 take a look at an example:
 
-```ts
+```ts nocheck
   immerInc: () =>
     set(produce((state: State) => { ++state.deep.nested.obj.count })),
 ```
@@ -119,7 +119,7 @@ What a reduction! Please take note of the [gotchas listed here](../../reference/
 
 There is another option with [optics-ts](https://github.com/akheron/optics-ts/):
 
-```ts
+```ts nocheck
   opticsInc: () =>
     set(O.modify(O.optic<State>().path("deep.nested.obj.count"))((c) => c + 1)),
 ```
@@ -130,7 +130,7 @@ Unlike Immer, optics-ts doesn't use proxies or mutation syntax.
 
 You can also use [Ramda](https://ramdajs.com/):
 
-```ts
+```ts nocheck
   ramdaInc: () =>
     set(R.modifyPath(["deep", "nested", "obj", "count"], (c) => c + 1)),
 ```

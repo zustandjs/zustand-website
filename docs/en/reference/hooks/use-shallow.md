@@ -22,7 +22,7 @@ const memoizedSelector = useShallow(selector)
 
 ### Signature
 
-```ts
+```ts nocheck
 useShallow<T, U = T>(selectorFn: (state: T) => U): (state: T) => U
 ```
 
@@ -64,7 +64,7 @@ const useBearFamilyMealsStore = create<BearFamilyMealsStore>()(() => ({
 Next, we'll create a `BearNames` component that retrieves the keys of our state (the bear family
 members) and displays them.
 
-```tsx
+```tsx nocheck
 function BearNames() {
   const names = useBearFamilyMealsStore((state) => Object.keys(state))
 
@@ -75,7 +75,7 @@ function BearNames() {
 Next, we will create an `UpdateBabyBearMeal` component that periodically updates baby bear's meal
 choice.
 
-```tsx
+```tsx nocheck
 const meals = [
   'A tiny, little, wee bowl',
   'A small, petite, tiny pot',
@@ -108,7 +108,7 @@ function UpdateBabyBearMeal() {
 
 Finally, we combine both components in the `App` component to see them in action.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return (
     <>
@@ -182,13 +182,13 @@ export default function App() {
 
 Everything might look fine, but there's a problem: `Object.keys(state)` returns a new array every
 time the selector runs. Since the default equality check is `Object.is`, Zustand treats every result
-as a change, so the component re-renders even when the names are the same. In Zustand v5 this can
-even trigger a "Maximum update depth exceeded" error (see [Troubleshooting](#troubleshooting)).
+as a change, so the component re-renders even when the names are the same. In Zustand v5 this
+triggers a "Maximum update depth exceeded" error (see [Troubleshooting](#troubleshooting)).
 
 To fix this, we use `useShallow` to make sure the component only re-renders when the actual keys of
 the state change:
 
-```tsx
+```tsx nocheck
 function BearNames() {
   const names = useBearFamilyMealsStore(useShallow((state) => Object.keys(state)))
 
@@ -265,33 +265,78 @@ re-renders when necessary, which improves overall performance.
 
 ### I get "Maximum update depth exceeded" when reading multiple values from the store
 
-Since v5, selectors that return a new reference on every render can trigger infinite update loops because the default equality check is `Object.is`. The most common case is bundling multiple values into a single object inside the selector. The following triggers the error:
+Since v5, selectors that return a new reference on every call trigger an infinite update loop,
+because the default equality check is `Object.is`. The most common case is bundling multiple values
+into a single object inside the selector:
 
-```tsx
-const { searchValue, setSearchValue } = useStore((state) => ({
-  searchValue: state.searchValue,
-  setSearchValue: state.setSearchValue,
+```ts title="src/search-store.ts"
+import { create } from 'zustand'
+
+type SearchStore = {
+  searchValue: string
+  setSearchValue: (searchValue: string) => void
+}
+
+export const useSearchStore = create<SearchStore>()((set) => ({
+  searchValue: '',
+  setSearchValue: (searchValue) => set({ searchValue }),
 }))
 ```
 
-The wrapper object is recreated on every render, so each comparison fails and the component re-subscribes in a loop.
+The following component triggers the error:
 
-Wrap the selector with `useShallow` so the wrapper's properties are compared by reference instead of the wrapper itself:
+```tsx title="src/search-input.tsx"
+import { useSearchStore } from './search-store'
 
-```tsx
-const { searchValue, setSearchValue } = useStore(
-  useShallow((state) => ({
+export function SearchInput() {
+  const { searchValue, setSearchValue } = useSearchStore((state) => ({
     searchValue: state.searchValue,
     setSearchValue: state.setSearchValue,
-  })),
-)
+  }))
+
+  return <input value={searchValue} onChange={(e) => setSearchValue(e.target.value)} />
+}
 ```
 
-Alternatively, subscribe to each value with its own selector — there is no wrapper object to recreate:
+The wrapper object is recreated every time the selector runs, so React's `useSyncExternalStore`
+never gets the same snapshot twice. In development React logs
+`The result of getSnapshot should be cached to avoid an infinite loop`, then it keeps re-rendering
+until it throws `Maximum update depth exceeded`
+([#2863](https://github.com/pmndrs/zustand/issues/2863)).
 
-```tsx
-const searchValue = useStore((state) => state.searchValue)
-const setSearchValue = useStore((state) => state.setSearchValue)
+Wrap the selector with `useShallow`. It compares the new wrapper's properties with the previous
+one's and, when they are the same, returns the previous wrapper:
+
+```tsx title="src/search-input.tsx"
+import { useShallow } from 'zustand/react/shallow'
+import { useSearchStore } from './search-store'
+
+export function SearchInput() {
+  const { searchValue, setSearchValue } = useSearchStore(
+    useShallow((state) => ({
+      searchValue: state.searchValue,
+      setSearchValue: state.setSearchValue,
+    })),
+  )
+
+  return <input value={searchValue} onChange={(e) => setSearchValue(e.target.value)} />
+}
 ```
 
-See [Requiring stable selector outputs](../migrations/migrating-to-v5.md#requiring-stable-selector-outputs) in the v5 migration guide for the underlying behavior change.
+Alternatively, subscribe to each value with its own selector, so there is no wrapper object to
+recreate:
+
+```tsx title="src/search-input.tsx"
+import { useSearchStore } from './search-store'
+
+export function SearchInput() {
+  const searchValue = useSearchStore((state) => state.searchValue)
+  const setSearchValue = useSearchStore((state) => state.setSearchValue)
+
+  return <input value={searchValue} onChange={(e) => setSearchValue(e.target.value)} />
+}
+```
+
+The same applies to vanilla stores read with [`useStore`](./use-store.md#i-get-maximum-update-depth-exceeded-or-the-result-of-getsnapshot-should-be-cached).
+See [Requiring stable selector outputs](../migrations/migrating-to-v5.md#requiring-stable-selector-outputs)
+in the v5 migration guide for the underlying behavior change.

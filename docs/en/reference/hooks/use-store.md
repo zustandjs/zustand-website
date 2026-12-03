@@ -20,12 +20,15 @@ const someState = useStore(store, selectorFn)
   - [Using scoped (non-global) vanilla store in React](#using-scoped-non-global-vanilla-store-in-react)
   - [Using dynamic scoped (non-global) vanilla stores in React](#using-dynamic-scoped-non-global-vanilla-stores-in-react)
 - [Troubleshooting](#troubleshooting)
+  - [I get "Maximum update depth exceeded" or "The result of getSnapshot should be cached"](#i-get-maximum-update-depth-exceeded-or-the-result-of-getsnapshot-should-be-cached)
+  - [My component doesn't re-render after I update the state](#my-component-doesnt-re-render-after-i-update-the-state)
+  - [My state resets on every render, or updates seem to do nothing](#my-state-resets-on-every-render-or-updates-seem-to-do-nothing)
 
 ## Types
 
 ### Signature
 
-```ts
+```ts nocheck
 useStore<T, U = T>(store: StoreApi<T>, selectorFn?: (state: T) => U): U
 ```
 
@@ -51,6 +54,8 @@ First, let's set up a store that will hold the position of the dot on the screen
 store to manage `x` and `y` coordinates and provide an action to update these coordinates.
 
 ```ts
+import { createStore } from 'zustand'
+
 type PositionStoreState = { position: { x: number; y: number } }
 
 type PositionStoreActions = {
@@ -68,7 +73,7 @@ const positionStore = createStore<PositionStore>()((set) => ({
 Next, we'll create a `MovingDot` component that renders a div representing the dot. This component
 will use the store to track and update the dot's position.
 
-```tsx
+```tsx nocheck
 function MovingDot() {
   const position = useStore(positionStore, (state) => state.position)
   const setPosition = useStore(positionStore, (state) => state.setPosition)
@@ -106,7 +111,7 @@ function MovingDot() {
 
 Finally, we'll render the `MovingDot` component in our `App` component.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return <MovingDot />
 }
@@ -175,6 +180,8 @@ First, we'll create a factory function that generates a store for managing the c
 Each tab will have its own instance of this store.
 
 ```ts
+import { createStore } from 'zustand'
+
 type CounterState = {
   count: number
 }
@@ -196,7 +203,7 @@ const createCounterStore = () => {
 Next, we'll create a factory function that manages the creation and retrieval of counter stores.
 This allows each tab to have its own independent counter.
 
-```ts
+```ts nocheck
 const defaultCounterStores = new Map<string, ReturnType<typeof createCounterStore>>()
 
 const createCounterStoreFactory = (counterStores: typeof defaultCounterStores) => {
@@ -214,7 +221,7 @@ const getOrCreateCounterStoreByKey = createCounterStoreFactory(defaultCounterSto
 Now, let's build the Tabs component, where users can switch between tabs and increment each tab's
 counter.
 
-```tsx
+```tsx nocheck
 function Tabs() {
   const [currentTabIndex, setCurrentTabIndex] = useState(0)
   const counterState = useStore(getOrCreateCounterStoreByKey(`tab-${currentTabIndex}`))
@@ -278,7 +285,7 @@ function Tabs() {
 Finally, we'll create the `App` component, which renders the tabs and their respective counters.
 The counter state is managed independently for each tab.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return <Tabs />
 }
@@ -390,6 +397,8 @@ First, let's set up a store that will hold the position of the dot on the screen
 store to manage `x` and `y` coordinates and provide an action to update these coordinates.
 
 ```ts
+import { createStore } from 'zustand'
+
 type PositionStoreState = { position: { x: number; y: number } }
 
 type PositionStoreActions = {
@@ -409,7 +418,7 @@ const createPositionStore = () => {
 Next, we'll create a context and a provider component to pass down the store through the React
 component tree. This allows each `MovingDot` component to have its own independent state.
 
-```tsx
+```tsx nocheck
 const PositionStoreContext = createContext<ReturnType<typeof createPositionStore> | null>(null)
 
 function PositionStoreProvider({ children }: { children: ReactNode }) {
@@ -421,7 +430,7 @@ function PositionStoreProvider({ children }: { children: ReactNode }) {
 To simplify accessing the store, we'll create a React custom hook, `usePositionStore`. This hook
 will read the store from the context and allow us to select specific parts of the state.
 
-```ts
+```ts nocheck
 function usePositionStore<U>(selector: (state: PositionStore) => U) {
   const store = useContext(PositionStoreContext)
 
@@ -436,7 +445,7 @@ function usePositionStore<U>(selector: (state: PositionStore) => U) {
 Now, let's create the `MovingDot` component, which will render a dot that follows the mouse cursor
 within its container.
 
-```tsx
+```tsx nocheck
 function MovingDot({ color }: { color: string }) {
   const position = usePositionStore((state) => state.position)
   const setPosition = usePositionStore((state) => state.setPosition)
@@ -478,7 +487,7 @@ function MovingDot({ color }: { color: string }) {
 Finally, we'll bring everything together in the `App` component, where we render two `MovingDot`
 components, each with its own independent state.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return (
     <div style={{ display: 'flex' }}>
@@ -611,7 +620,7 @@ const createCounterStore = () => {
 Next, we'll create a factory function that manages the creation and retrieval of counter stores.
 This allows each tab to have its own independent counter.
 
-```ts
+```ts nocheck
 const createCounterStoreFactory = (
   counterStores: Map<string, ReturnType<typeof createCounterStore>>,
 ) => {
@@ -627,7 +636,7 @@ const createCounterStoreFactory = (
 Next, we need a way to manage and access these stores throughout our app. We'll use React's context
 for this.
 
-```tsx
+```tsx nocheck
 const CounterStoresContext = createContext<Map<
   string,
   ReturnType<typeof createCounterStore>
@@ -643,7 +652,7 @@ const CounterStoresProvider = ({ children }: { children: ReactNode }) => {
 Now, we'll create a custom hook, `useCounterStore`, that lets us access the correct store for a
 given tab.
 
-```tsx
+```tsx nocheck
 const useCounterStore = <U,>(key: string, selector: (state: CounterStore) => U) => {
   const stores = useContext(CounterStoresContext)
 
@@ -663,7 +672,7 @@ const useCounterStore = <U,>(key: string, selector: (state: CounterStore) => U) 
 Now, let's build the Tabs component, where users can switch between tabs and increment each tab's
 counter.
 
-```tsx
+```tsx nocheck
 function Tabs() {
   const [currentTabIndex, setCurrentTabIndex] = useState(0)
   const counterState = useCounterStore(`tab-${currentTabIndex}`, (state) => state)
@@ -727,7 +736,7 @@ function Tabs() {
 Finally, we'll create the `App` component, which renders the tabs and their respective counters.
 The counter state is managed independently for each tab.
 
-```tsx
+```tsx nocheck
 export default function App() {
   return (
     <CounterStoresProvider>
@@ -867,4 +876,146 @@ export default function App() {
 
 ## Troubleshooting
 
-TBD
+### I get "Maximum update depth exceeded" or "The result of getSnapshot should be cached"
+
+`useStore` passes your selector to React's `useSyncExternalStore`, which compares the selector's
+result between calls with `Object.is`. If the selector builds a new object or array every time it
+runs, React never sees a stable snapshot: in development it logs
+`The result of getSnapshot should be cached to avoid an infinite loop`, and then it keeps
+re-rendering until it throws `Maximum update depth exceeded`
+([#2863](https://github.com/pmndrs/zustand/issues/2863),
+[#1936](https://github.com/pmndrs/zustand/discussions/1936)).
+
+```tsx nocheck
+// Returns a new object on every call: infinite loop
+const { position, setPosition } = useStore(positionStore, (state) => ({
+  position: state.position,
+  setPosition: state.setPosition,
+}))
+```
+
+Select each value on its own, or wrap the selector with [`useShallow`](./use-shallow.md) so the
+same object is returned while its top-level values don't change:
+
+```tsx
+import { createStore, useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
+
+type PositionStore = {
+  position: { x: number; y: number }
+  setPosition: (position: { x: number; y: number }) => void
+}
+
+const positionStore = createStore<PositionStore>()((set) => ({
+  position: { x: 0, y: 0 },
+  setPosition: (position) => set({ position }),
+}))
+
+function Coordinates() {
+  // Option 1: one selector per value
+  const position = useStore(positionStore, (state) => state.position)
+  const setPosition = useStore(positionStore, (state) => state.setPosition)
+
+  // Option 2: one selector, memoized with useShallow
+  const { x, y } = useStore(
+    positionStore,
+    useShallow((state) => ({ x: state.position.x, y: state.position.y })),
+  )
+
+  return (
+    <button type="button" onClick={() => setPosition({ x: position.x + 1, y: position.y })}>
+      {x}, {y}
+    </button>
+  )
+}
+```
+
+See also [`useShallow` troubleshooting](./use-shallow.md#troubleshooting) and
+[Requiring stable selector outputs](../migrations/migrating-to-v5.md#requiring-stable-selector-outputs).
+
+### My component doesn't re-render after I update the state
+
+`useStore` only re-renders when the value returned by the selector changes according to
+`Object.is`. If an action mutates the current state in place (for example with `push`, by assigning
+to a nested property, or by calling `Map.prototype.set`) and then calls `set` with the same
+reference, the selected value is the same object as before, so nothing re-renders
+([#713](https://github.com/pmndrs/zustand/discussions/713)).
+
+```ts nocheck
+addTodo: (todo) => {
+  // Mutates the existing array: subscribers selecting `todos` get the same reference
+  get().todos.push(todo)
+  set({ todos: get().todos })
+},
+```
+
+Always create new objects, arrays, maps, and sets for the parts of the state that change:
+
+```ts
+import { createStore } from 'zustand'
+
+type TodoStore = {
+  todos: string[]
+  addTodo: (todo: string) => void
+}
+
+const todoStore = createStore<TodoStore>()((set) => ({
+  todos: [],
+  addTodo: (todo) => set((state) => ({ todos: [...state.todos, todo] })),
+}))
+```
+
+See [Immutable state and merging](../../learn/guides/immutable-state-and-merging.md),
+[Updating state](../../learn/guides/updating-state.md), and
+[Maps and Sets usage](../../learn/guides/maps-and-sets-usage.md) for nested objects and
+collections.
+
+### My state resets on every render, or updates seem to do nothing
+
+If you call `createStore` directly in a component body, every render creates a brand-new store with
+the initial state. An update triggers a re-render, the re-render creates a new store, and
+`useStore` reads the initial state from that new store, so the update looks lost.
+
+```tsx nocheck
+function Counter() {
+  // A new store on every render
+  const counterStore = createStore<CounterStore>()((set) => ({ ... }))
+  const count = useStore(counterStore, (state) => state.count)
+  // ...
+}
+```
+
+Create the store once: at module level for a global store, or lazily with `useState` (or
+`useRef`) for a store per component, and share it with
+[context](#using-scoped-non-global-vanilla-store-in-react). Don't use `useMemo` for this: React may
+discard memoized values and recreate the store
+([#3407](https://github.com/pmndrs/zustand/discussions/3407)).
+
+```tsx
+import { useState } from 'react'
+import { createStore, useStore } from 'zustand'
+
+type CounterStore = {
+  count: number
+  increment: () => void
+}
+
+const createCounterStore = () =>
+  createStore<CounterStore>()((set) => ({
+    count: 0,
+    increment: () => set((state) => ({ count: state.count + 1 })),
+  }))
+
+function Counter() {
+  // The initializer runs only on the first render
+  const [counterStore] = useState(createCounterStore)
+  const count = useStore(counterStore, (state) => state.count)
+  const increment = useStore(counterStore, (state) => state.increment)
+
+  return (
+    <button type="button" onClick={increment}>
+      Count: {count}
+    </button>
+  )
+}
+```

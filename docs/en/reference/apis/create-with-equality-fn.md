@@ -34,7 +34,7 @@ const useSomeStore = createWithEqualityFn(stateCreatorFn, defaultEqualityFn)
 
 ### Signature
 
-```ts
+```ts nocheck
 createWithEqualityFn<T>()(stateCreatorFn: StateCreator<T, [], []>, defaultEqualityFn?: <U>(a: U, b: U) => boolean): UseBoundStoreWithEqualityFn<StoreApi<T>>
 ```
 
@@ -269,7 +269,7 @@ const usePositionStore = createWithEqualityFn<PositionStore>()(() => [0, 0], sha
 export default function MovingDot() {
   const [x, y] = usePositionStore()
   const position = { x, y }
-  const setPosition: typeof usePositionStore.setState = (nextPosition) => {
+  const setPosition = (nextPosition: PositionStore) => {
     usePositionStore.setState(nextPosition, true)
   }
 
@@ -514,7 +514,7 @@ export default function Form() {
 
 For example, this line mutates the state from a past render:
 
-```tsx
+```tsx nocheck
 person.firstName = e.target.value
 ```
 
@@ -522,7 +522,7 @@ The reliable way to get the behavior you're looking for is to create a new objec
 `setPerson`. But here you want to also copy the existing data into it because only one of the
 fields has changed:
 
-```ts
+```ts nocheck
 setPerson({ ...person, firstName: e.target.value }) // New first name from the input
 ```
 

@@ -34,13 +34,13 @@ const nextStateCreatorFn = devtools(stateCreatorFn, devtoolsOptions)
 
 ### Signature
 
-```ts
+```ts nocheck
 devtools<T>(stateCreatorFn: StateCreator<T, [], []>, devtoolsOptions?: DevtoolsOptions): StateCreator<T, [['zustand/devtools', never]], []>
 ```
 
 ### Mutator
 
-```ts
+```ts nocheck
 ;['zustand/devtools', never]
 ```
 
@@ -173,7 +173,7 @@ const useStore = create<Store>()(
 
 You can also use a single regex string:
 
-```ts
+```ts nocheck
 const useStore = create<Store>()(
   devtools(
     (set) => ({
@@ -199,7 +199,12 @@ When a store is no longer needed, you can clean up the Redux DevTools connection
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 
-const useStore = create(
+type CounterStore = {
+  count: number
+  increment: () => void
+}
+
+const useStore = create<CounterStore>()(
   devtools((set) => ({
     count: 0,
     increment: () => set((state) => ({ count: state.count + 1 })),

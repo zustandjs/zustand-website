@@ -38,8 +38,7 @@ Let's dive into that:
 
 > **Note:** Do not forget to remove all comments from your `tsconfig.json` file.
 
-```tsx
-// app.tsx
+```tsx title="app.tsx"
 export const App = () => {
   return (
     <html>
@@ -56,8 +55,7 @@ export const App = () => {
 }
 ```
 
-```tsx
-// server.tsx
+```tsx title="server.tsx" nocheck
 import express from 'express'
 import React from 'react'
 import ReactDOMServer from 'react-dom/server'
@@ -125,8 +123,7 @@ Let's dive into that:
 
 > **Note:** Do not forget to remove all comments in your `tsconfig.json` file.
 
-```tsx
-// app.tsx
+```tsx title="app.tsx"
 export const App = () => {
   return (
     <html>
@@ -143,8 +140,7 @@ export const App = () => {
 }
 ```
 
-```tsx
-// main.tsx
+```tsx title="main.tsx"
 import ReactDOMClient from 'react-dom/client'
 
 import { App } from './app.tsx'
@@ -152,8 +148,7 @@ import { App } from './app.tsx'
 ReactDOMClient.hydrateRoot(document, <App />)
 ```
 
-```tsx
-// server.tsx
+```tsx title="server.tsx" nocheck
 import express from 'express'
 import React from 'react'
 import ReactDOMServer from 'react-dom/server'
