@@ -1,5 +1,6 @@
 ---
 title: Migrating to v4
+description: How to migrate Zustand type usage from v3 to v4
 nav: 38
 ---
 
@@ -10,7 +11,7 @@ this guide applies.
 Otherwise, no migration is required.
 
 Also, it's recommended to first read
-the new [TypeScript Guide](../../learn/guides/advanced-typescript.md),
+the new [TypeScript guide](../../learn/guides/advanced-typescript.md),
 so that the migration is easier to understand.
 
 In addition to this migration guide,
@@ -84,12 +85,12 @@ import type { StateCreator } from 'zustand/vanilla'
 **Migration**
 
 If you are using `StateCreator`,
-you are likely authoring a middleware
+you are likely authoring middleware
 or using the "slices" pattern.
 For that check the
-[Authoring middlewares and advanced usage](../../learn/guides/advanced-typescript.md#authoring-middlewares-and-advanced-usage)
+[Authoring middleware and advanced usage](../../learn/guides/advanced-typescript.md#authoring-middleware-and-advanced-usage)
 and [Common recipes](../../learn/guides/advanced-typescript.md#common-recipes)
-sections of the TypeScript Guide.
+sections of the TypeScript guide.
 
 ## `PartialState`
 
@@ -189,14 +190,14 @@ import type { UseBoundStore } from 'zustand/react'
 -   State,
 -   Store = StoreApi<State>
 - > =
--   & { (): T
+-   & { (): State
 -     , <StateSlice>
 -         ( selector: StateSelector<State, StateSlice>
 -         , equals?: EqualityChecker<StateSlice>
--         ): U
+-         ): StateSlice
 -     }
 -   & Store
-+ type UseBoundStore<Store> =
++ type UseBoundStore<S> =
 +   & (<StateSlice = ExtractState<S>>
 +       ( selector?: (state: ExtractState<S>) => StateSlice
 +       , equals?: (a: StateSlice, b: StateSlice) => boolean
@@ -208,7 +209,7 @@ import type { UseBoundStore } from 'zustand/react'
 **Migration**
 
 Replace `UseBoundStore<T>` with `UseBoundStore<StoreApi<T>>`,
-and `UseBoundStore<T, S>` with `UseBoundStore<S>`
+and `UseBoundStore<T, S>` with `UseBoundStore<S>`.
 
 ## `UseContextStore`
 
@@ -226,7 +227,7 @@ import type { UseContextStore } from 'zustand/context'
 
 **Migration**
 
-Use `typeof MyContext.useStore` instead
+Use `typeof MyContext.useStore` instead.
 
 ## `createContext`
 
@@ -311,7 +312,7 @@ If you are passing any type parameters,
 remove them as they are inferred automatically.
 
 Next, if you are passing the `partialize` option,
-there is no further steps required for migration.
+there are no further steps required for migration.
 
 If you are **not** passing the `partialize` option,
 you might see some compilation errors.

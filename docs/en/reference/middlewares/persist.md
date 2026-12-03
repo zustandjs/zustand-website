@@ -1,6 +1,6 @@
 ---
 title: persist
-description: How to persist a store
+description: How to persist a store's state across page reloads or app restarts with the persist middleware
 nav: 28
 ---
 
@@ -23,7 +23,7 @@ const nextStateCreatorFn = persist(stateCreatorFn, persistOptions)
   - [Persisting a state with custom storage](#persisting-a-state-with-custom-storage)
   - [Persisting a state through versioning and migrations](#persisting-a-state-through-versioning-and-migrations)
   - [Persisting a state with nested objects](#persisting-a-state-with-nested-objects)
-  - [Persisting a state and hydrate it manually](#persisting-a-state-and-hydrate-it-manually)
+  - [Persisting a state and hydrating it manually](#persisting-a-state-and-hydrating-it-manually)
 - [Troubleshooting](#troubleshooting)
 
 ## Types
@@ -66,11 +66,11 @@ persist<T, U = T>(stateCreatorFn: StateCreator<T, [], []>, persistOptions: Persi
     custom logic before and after state rehydration.
   - **optional** `version`: A version number for the persisted state. If the stored state version
     doesn't match, it won't be used.
-  - **optional** `migrate`: A function to migrate persisted state if the version mismatch occurs.
+  - **optional** `migrate`: A function to migrate persisted state if a version mismatch occurs.
   - **optional** `merge`: A function for custom logic when merging persisted state with the current
     state during rehydration. Defaults to a shallow merge.
   - **optional** `skipHydration`: Defaults to `false`. If `true`, the middleware won't
-    automatically rehydrate the state on initialization. Use `rehydrate` function manually in this
+    automatically rehydrate the state on initialization. Call the `rehydrate` function manually in this
     case. This is useful for server-side rendering (SSR) applications.
 
 #### Returns
@@ -81,7 +81,7 @@ persist<T, U = T>(stateCreatorFn: StateCreator<T, [], []>, persistOptions: Persi
 
 ### Persisting a state
 
-In this tutorial, we'll create a simple position tracker using vanilla store and the `persist`
+In this tutorial, we'll create a simple position tracker using a vanilla store and the `persist`
 middleware. The example tracks the `position` of the mouse as it moves within a container and
 stores the `position` in local storage, so it persists even when the page reloads.
 
@@ -139,7 +139,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here’s the complete code.
+Here's the complete code.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -182,7 +182,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">
@@ -195,12 +195,12 @@ Here's the `html` code
 
 ### Persisting a state partially
 
-In this tutorial, we'll create a simple position tracker using vanilla store and the `persist`
+In this tutorial, we'll create a simple position tracker using a vanilla store and the `persist`
 middleware. Additionally, we'll show you how to persist only part of the state
-(partial persistence), which can be useful when you don’t want to store the entire state in
+(partial persistence), which can be useful when you don't want to store the entire state in
 `localStorage`.
 
-We’ll first create a vanilla store that holds the position state and actions to update it. We'll
+We'll first create a vanilla store that holds the position state and actions to update it. We'll
 use the `persist` middleware to persist only the relevant part of the state (in this case, the
 context containing the position).
 
@@ -267,7 +267,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here’s the full code to create a dot that follows your mouse movement inside a container and
+Here's the full code to create a dot that follows your mouse movement inside a container and
 persists the `context` in `localStorage`.
 
 ```ts
@@ -324,7 +324,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">
@@ -343,7 +343,7 @@ Here's the `html` code
 > validates the persisted value, for example using a schema validation library like
 > [Zod](https://zod.dev).
 
-In this mini tutorial, we’ll create a simple position-tracking system using vanilla store, where
+In this mini tutorial, we'll create a simple position-tracking system using a vanilla store, where
 the position state is persisted in the URL's search parameters. This approach allows state
 persistence directly in the browser's URL, which can be useful for maintaining state across page
 reloads or sharing links with state embedded.
@@ -393,7 +393,7 @@ const searchParamsStorage = {
 ```
 
 Now, we initialize the vanilla store using the `persist` middleware, specifying that we want to use
-our custom storage. Instead of the default `localStorage` or `sessionStorage`, we’ll persist the
+our custom storage. Instead of the default `localStorage` or `sessionStorage`, we'll persist the
 position data in the URL search parameters.
 
 ```ts
@@ -449,8 +449,8 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here’s the full code to create a dot that follows your mouse movement inside a container and
-persists the position in URL's search parameters.
+Here's the full code to create a dot that follows your mouse movement inside a container and
+persists the position in the URL's search parameters.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -529,7 +529,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">
@@ -542,7 +542,7 @@ Here's the `html` code
 
 ### Persisting a state through versioning and migrations
 
-In this tutorial, we’ll explore how to manage state persistence using versioning and migration.
+In this tutorial, we'll explore how to manage state persistence using versioning and migration.
 We will demonstrate how to evolve your state schema across versions without breaking existing
 persisted data.
 
@@ -606,7 +606,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here’s the complete code.
+Here's the complete code.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -672,7 +672,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">
@@ -685,12 +685,12 @@ Here's the `html` code
 
 ### Persisting a state with nested objects
 
-In this tutorial, we’ll create a vanilla store that keeps track of a position represented by `x`
+In this tutorial, we'll create a vanilla store that keeps track of a position represented by `x`
 and `y` coordinates. We will also implement persistence using `localStorage` and demonstrate how to
 handle merging of state with potentially missing fields.
 
 To simulate an initial state for the tutorial, we will check if our position data exists in
-`localStorage`. If it doesn't, we’ll set it up.
+`localStorage`. If it doesn't, we'll set it up.
 
 ```ts
 if (!localStorage.getItem('position-storage')) {
@@ -762,7 +762,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here’s the complete code.
+Here's the complete code.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -814,7 +814,6 @@ $dotContainer.addEventListener('pointermove', (event) => {
 })
 
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
-  console.log({ state })
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
 
@@ -823,7 +822,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">
@@ -834,15 +833,15 @@ Here's the `html` code
 </div>
 ```
 
-### Persisting a state and hydrate it manually
+### Persisting a state and hydrating it manually
 
-In this tutorial, we’ll create a vanilla store that keeps track of a position represented by `x`
+In this tutorial, we'll create a vanilla store that keeps track of a position represented by `x`
 and `y` coordinates. We will also implement persistence using `localStorage` and explore how to
 skip the hydration process and manually trigger rehydration after a delay.
 
 We start by setting up a vanilla store that holds the position (an object with `x` and `y`
 coordinates) and an action to update it. Furthermore, we'll also use the `persist` middleware to
-store the position in `localStorage` but skipping hydration.
+store the position in `localStorage` while skipping hydration.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -870,7 +869,7 @@ const positionStore = createStore<PositionStore>()(
 )
 ```
 
-Since we skipped hydration in the initial setup, we will manually rehydrate the state. Here, we’re
+Since we skipped hydration in the initial setup, we will manually rehydrate the state. Here, we're
 using `setTimeout` to simulate a delayed rehydration.
 
 ```ts
@@ -906,7 +905,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here’s the complete code.
+Here's the complete code.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -956,7 +955,7 @@ render(positionStore.getState(), positionStore.getState())
 positionStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">

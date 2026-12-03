@@ -16,7 +16,7 @@ and we will compare key differences and similarities between each.
 
 ### State Model (vs Redux)
 
-Conceptually, Zustand and Redux are quite similar,
+Conceptually, Zustand and Redux are quite similar;
 both are based on an immutable state model.
 However, Redux requires your app to be wrapped
 in context providers; Zustand does not.
@@ -106,18 +106,19 @@ const countStore = createStore(countReducer)
 
 ```ts
 import { createSlice, configureStore } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
 
 const countSlice = createSlice({
   name: 'count',
   initialState: { value: 0 },
   reducers: {
-    incremented: (state, qty: number) => {
+    incremented: (state, action: PayloadAction<number>) => {
       // Redux Toolkit does not mutate the state, it uses the Immer library
-      // behind scenes, allowing us to have something called "draft state".
-      state.value += qty
+      // behind the scenes, allowing us to have something called "draft state".
+      state.value += action.payload
     },
-    decremented: (state, qty: number) => {
-      state.value -= qty
+    decremented: (state, action: PayloadAction<number>) => {
+      state.value -= action.payload
     },
   },
 })
@@ -196,28 +197,29 @@ const Component = () => {
 ```
 
 ```ts
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import type { TypedUseSelectorHook } from 'react-redux'
 import { createSlice, configureStore } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
 
 const countSlice = createSlice({
   name: 'count',
   initialState: { value: 0 },
   reducers: {
-    incremented: (state, qty: number) => {
+    incremented: (state, action: PayloadAction<number>) => {
       // Redux Toolkit does not mutate the state, it uses the Immer library
-      // behind scenes, allowing us to have something called "draft state".
-      state.value += qty
+      // behind the scenes, allowing us to have something called "draft state".
+      state.value += action.payload
     },
-    decremented: (state, qty: number) => {
-      state.value -= qty
+    decremented: (state, action: PayloadAction<number>) => {
+      state.value -= action.payload
     },
   },
 })
 
-const countStore = configureStore({ reducer: countSlice.reducer })
+const countStore = configureStore({ reducer: { count: countSlice.reducer } })
 
-const useAppSelector: TypedUseSelectorHook<typeof countStore.getState> = useSelector
+const useAppSelector: TypedUseSelectorHook<ReturnType<typeof countStore.getState>> = useSelector
 
 const useAppDispatch: () => typeof countStore.dispatch = useDispatch
 
@@ -264,7 +266,7 @@ state.obj.count += 1
 ### Render Optimization (vs Valtio)
 
 The other difference between Zustand and Valtio
-is Valtio makes render optimizations through property access.
+is that Valtio makes render optimizations through property access.
 However, with Zustand, it is recommended that
 you manually apply render optimizations by using selectors.
 
@@ -424,8 +426,8 @@ const count = atom({
 ### Render Optimization (vs Recoil)
 
 Similar to previous optimization comparisons,
-Recoil makes render optimizations through atom dependency.
-Whereas with Zustand, it is recommended that
+Recoil makes render optimizations through atom dependency,
+whereas with Zustand, it is recommended that
 you manually apply render optimizations by using selectors.
 
 **Zustand**
@@ -469,6 +471,6 @@ const Component = () => {
 }
 ```
 
-## Npm Downloads Trend
+## npm Downloads Trend
 
-- [Npm Downloads Trend of State Management Libraries for React](https://npm-stat.com/charts.html?package=zustand&package=jotai&package=valtio&package=%40reduxjs%2Ftoolkit&package=recoil)
+- [npm Downloads Trend of State Management Libraries for React](https://npm-stat.com/charts.html?package=zustand&package=jotai&package=valtio&package=%40reduxjs%2Ftoolkit&package=recoil)

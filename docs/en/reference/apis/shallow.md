@@ -1,6 +1,6 @@
 ---
 title: shallow
-description: How compare simple data effectively
+description: How to compare simple data effectively
 nav: 24
 ---
 
@@ -9,7 +9,7 @@ nav: 24
 arrays within them.
 
 > [!NOTE]
-> Shallow lets you perform quick comparisons, but keep its limitations in mind.
+> `shallow` lets you perform quick comparisons, but keep its limitations in mind.
 
 ```js
 const equal = shallow(a, b)
@@ -47,14 +47,14 @@ shallow<T>(a: T, b: T): boolean
 #### Returns
 
 `shallow` returns `true` when `a` and `b` are equal based on a shallow comparison of their
-**top-level** properties. Otherwise, it should return `false`.
+**top-level** properties. Otherwise, it returns `false`.
 
 ## Usage
 
 ### Comparing Primitives
 
 When comparing primitive values like `string`s, `number`s, `boolean`s, and `BigInt`s, both
-`Object.is` and `shallow` function return `true` if the values are the same. This is because
+`Object.is` and the `shallow` function return `true` if the values are the same. This is because
 primitive values are compared by their actual value rather than by reference.
 
 ```ts
@@ -85,7 +85,7 @@ shallow(bigIntLeft, bigIntRight) // -> true
 
 ### Comparing Objects
 
-When comparing objects, it's important to understand how `Object.is` and `shallow` function
+When comparing objects, it's important to understand how `Object.is` and the `shallow` function
 operate, as they handle comparisons differently.
 
 The `shallow` function returns `true` because shallow performs a shallow comparison of the objects.
@@ -111,7 +111,7 @@ shallow(objectLeft, objectRight) // -> true
 
 ### Comparing Sets
 
-When comparing sets, it's important to understand how `Object.is` and `shallow` function operate,
+When comparing sets, it's important to understand how `Object.is` and the `shallow` function operate,
 as they handle comparisons differently.
 
 The `shallow` function returns `true` because shallow performs a shallow comparison of the sets. It
@@ -129,10 +129,10 @@ shallow(setLeft, setRight) // -> true
 
 ### Comparing Maps
 
-When comparing maps, it's important to understand how `Object.is` and `shallow` function operate, as
+When comparing maps, it's important to understand how `Object.is` and the `shallow` function operate, as
 they handle comparisons differently.
 
-The `shallow` returns `true` because shallow performs a shallow comparison of the maps. It checks if
+The `shallow` function returns `true` because shallow performs a shallow comparison of the maps. It checks if
 the top-level properties (in this case, the maps themselves) are the same. Since `mapLeft` and
 `mapRight` are both instances of the Map object and contain the same key-value pairs, shallow
 considers them equal.
@@ -161,7 +161,7 @@ The `shallow` function performs a shallow comparison. A shallow comparison check
 properties of two objects are equal. It does not check nested objects or deeply nested properties.
 In other words, it only compares the references of the properties.
 
-In the following example, the shallow function returns `false` because it compares only the
+In the following example, the `shallow` function returns `false` because it compares only the
 top-level properties and their references. The address property in both objects is a nested object,
 and even though their contents are identical, their references are different. Consequently, shallow
 sees them as different, resulting in `false`.
@@ -222,7 +222,7 @@ shallow(objectLeft, objectRight) // -> true
 ```
 
 In this modified example, `objectLeft` and `objectRight` have the same top-level properties and
-primitive values. Since `shallow` function only compares the top-level properties, it will return
+primitive values. Since the `shallow` function only compares the top-level properties, it will return
 `true` because the primitive values (`firstName`, `lastName`, and `age`) are identical in both
 objects.
 
@@ -238,7 +238,7 @@ Object.getPrototypeOf(a) === Object.getPrototypeOf(b)
 > [!WARNING]
 > Objects created with the object initializer (`{}`) or with `new Object()` inherit from
 > `Object.prototype` by default. However, objects created with `Object.create(proto)` inherit from
-> the proto you pass in—which may not be `Object.prototype.`
+> the proto you pass in—which may not be `Object.prototype`.
 
 ```ts
 const a = Object.create({}) // -> prototype is `{}`

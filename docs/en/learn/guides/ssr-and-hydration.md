@@ -1,11 +1,12 @@
 ---
-title: SSR and Hydration
+title: SSR and hydration
+description: How server-side rendering and hydration work with React, as a foundation for using Zustand in SSR apps
 nav: 16
 ---
 
-## Server-side Rendering (SSR)
+## Server-side rendering (SSR)
 
-Server-side Rendering (SSR) is a technique that helps us render our components into
+Server-side rendering (SSR) is a technique that helps us render our components into
 HTML strings on the server, send them directly to the browser, and finally "hydrate" the
 static markup into a fully interactive app on the client.
 
@@ -21,7 +22,7 @@ Let's dive into that:
 - `react` helps us build the UI components that we use in our app,
 - `react-dom/server` helps us render our components on a server.
 
-```json
+```jsonc
 // tsconfig.json
 {
   "compilerOptions": {
@@ -29,13 +30,13 @@ Let's dive into that:
     "noEmitOnError": true,
     "removeComments": false,
     "sourceMap": true,
-    "target": "esnext"
+    "target": "esnext",
   },
-  "include": ["**/*"]
+  "include": ["**/*"],
 }
 ```
 
-> **Note:** do not forget to remove all comments from your `tsconfig.json` file.
+> **Note:** Do not forget to remove all comments from your `tsconfig.json` file.
 
 ```tsx
 // app.tsx
@@ -95,7 +96,7 @@ that runs in the browser. The right way to "hydrate" a component is by using `hy
 
 ### React
 
-Let's say we want to render a stateful app using React. In order to do that we need to
+Let's say we want to render a stateful app using React. In order to do that, we need to
 use `express`, `react`, `react-dom/server` and `react-dom/client`.
 
 Let's dive into that:
@@ -108,7 +109,7 @@ Let's dive into that:
 > **Note:** Do not forget that even if we can render our components on a server, it is
 > important to "hydrate" them on a client to make them interactive.
 
-```json
+```jsonc
 // tsconfig.json
 {
   "compilerOptions": {
@@ -116,13 +117,13 @@ Let's dive into that:
     "noEmitOnError": true,
     "removeComments": false,
     "sourceMap": true,
-    "target": "esnext"
+    "target": "esnext",
   },
-  "include": ["**/*"]
+  "include": ["**/*"],
 }
 ```
 
-> **Note:** do not forget to remove all comments in your `tsconfig.json` file.
+> **Note:** Do not forget to remove all comments in your `tsconfig.json` file.
 
 ```tsx
 // app.tsx
@@ -189,10 +190,10 @@ node server.js
 > The most common causes leading to hydration errors include:
 >
 > - Extra whitespace (like newlines) around the React-generated HTML inside the root node.
-> - Using checks like typeof window !== 'undefined' in your rendering logic.
+> - Using checks like `typeof window !== 'undefined'` in your rendering logic.
 > - Using browser-only APIs like `window.matchMedia` in your rendering logic.
 > - Rendering different data on the server and the client.
 >
-> React recovers from some hydration errors, but you must fix them like other bugs. In the best case, they’ll lead to a slowdown; in the worst case, event handlers can get attached to the wrong elements.
+> React recovers from some hydration errors, but you must fix them like other bugs. In the best case, they'll lead to a slowdown; in the worst case, event handlers can get attached to the wrong elements.
 
-You can read more about the caveats and pitfalls here: [hydrateRoot](https://react.dev/reference/react-dom/client/hydrateRoot)
+You can read more about the caveats and pitfalls here: [`hydrateRoot`](https://react.dev/reference/react-dom/client/hydrateRoot).

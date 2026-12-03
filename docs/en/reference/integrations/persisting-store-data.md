@@ -1,5 +1,6 @@
 ---
 title: Persisting store data
+description: How to persist Zustand state to localStorage, AsyncStorage, IndexedDB, or custom storage with the persist middleware
 nav: 34
 ---
 
@@ -17,7 +18,7 @@ for more details.
 
 ## Simple example
 
-```ts
+```js
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
@@ -35,7 +36,7 @@ export const useBearStore = create()(
 )
 ```
 
-## Typescript simple example
+## TypeScript simple example
 
 ```ts
 import { create } from 'zustand'
@@ -71,21 +72,23 @@ so it must be unique.
 
 ### `storage`
 
-> Type: `() => StateStorage`
+> Type: `PersistStorage<S>`
 
-The `StateStorage` can be imported with:
+The `PersistStorage` type can be imported with:
 
 ```ts
-import { StateStorage } from 'zustand/middleware'
+import type { PersistStorage } from 'zustand/middleware'
 ```
 
 > Default: `createJSONStorage(() => localStorage)`
 
-Enables you to use your own storage. Simply pass a function that returns the storage you want to use. It's recommended to use the [`createJSONStorage`](#createjsonstorage) helper function to create a `storage` object that is compliant with the `StateStorage` interface.
+Enables you to use your own storage. It's recommended to use the [`createJSONStorage`](#createjsonstorage) helper function to create a `storage` object from any storage engine that implements the `StateStorage` interface (`getItem`, `setItem` and `removeItem`).
 
 Example:
 
-```ts
+```js
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
 export const useBoundStore = create(
@@ -111,7 +114,7 @@ Enables you to pick some of the state's fields to be stored in the storage.
 
 You could omit multiple fields using the following:
 
-```ts
+```js
 export const useBoundStore = create(
   persist(
     (set, get) => ({
@@ -129,7 +132,7 @@ export const useBoundStore = create(
 
 Or you could allow only specific fields using the following:
 
-```ts
+```js
 export const useBoundStore = create(
   persist(
     (set, get) => ({
@@ -146,14 +149,14 @@ export const useBoundStore = create(
 
 ### `onRehydrateStorage`
 
-> Type: `(state: Object) => ((state?: Object, error?: Error) => void) | void`
+> Type: `(state: Object) => ((state?: Object, error?: unknown) => void) | void`
 
 This option enables you to pass a listener function
 that will be called when the storage is hydrated.
 
 Example:
 
-```ts
+```js
 export const useBoundStore = create(
   persist(
     (set, get) => ({
@@ -185,7 +188,7 @@ export const useBoundStore = create(
 > Default: `0`
 
 If you want to introduce a breaking change in your storage
-(e.g. renaming a field), you can specify a new version number.
+(e.g., renaming a field), you can specify a new version number.
 By default, if the version in the storage
 does not match the version in the code,
 the stored value won't be used.
@@ -196,17 +199,17 @@ to handle breaking changes in order to persist previously stored data.
 
 > Type: `(persistedState: Object, version: number) => Object | Promise<Object>`
 
-> Default: `(persistedState) => persistedState`
+> Default: `undefined`
 
-You can use this option to handle versions migration.
+You can use this option to handle version migrations.
 The migrate function takes the persisted state
 and the version number as arguments.
 It must return a state that is compliant
-to the latest version (the version in the code).
+with the latest version (the version in the code).
 
 For instance, if you want to rename a field, you can use the following:
 
-```ts
+```js
 export const useBoundStore = create(
   persist(
     (set, get) => ({
@@ -265,7 +268,7 @@ But your Zustand store contains:
 The shallow merge will erase the `baz` field from the `foo` object.
 One way to fix this would be to give a custom deep merge function:
 
-```ts
+```js
 export const useBoundStore = create(
   persist(
     (set, get) => ({
@@ -288,7 +291,7 @@ export const useBoundStore = create(
 
 > Default: `undefined`
 
-By default the store will be hydrated on initialization.
+By default, the store will be hydrated on initialization.
 
 In some applications you may need to control when the first hydration occurs.
 For example, in server-rendered apps.
@@ -296,7 +299,7 @@ For example, in server-rendered apps.
 If you set `skipHydration`, the initial call for hydration isn't called,
 and it is left up to you to manually call `rehydrate()`.
 
-```ts
+```js
 export const useBoundStore = create(
   persist(
     () => ({
@@ -311,13 +314,14 @@ export const useBoundStore = create(
 )
 ```
 
-```tsx
-import { useBoundStore } from './path-to-store';
+```jsx
+import { useEffect } from 'react'
+import { useBoundStore } from './path-to-store'
 
 export function StoreConsumer() {
-  // hydrate persisted store after on mount
+  // hydrate persisted store on mount
   useEffect(() => {
-    useBoundStore.persist.rehydrate();
+    useBoundStore.persist.rehydrate()
   }, [])
 
   return (
@@ -438,7 +442,7 @@ unsub()
 
 ### `createJSONStorage`
 
-> Type: `(getStorage: () => StateStorage, options?: JsonStorageOptions) => StateStorage`
+> Type: `(getStorage: () => StateStorage, options?: JsonStorageOptions) => PersistStorage`
 
 > Returns: `PersistStorage`
 
@@ -448,7 +452,7 @@ This helper function enables you to create a [`storage`](#storage) object which 
 
 `options` is an optional object that can be used to customize the serialization and deserialization of the data. `options.reviver` is a function that is passed to `JSON.parse` to deserialize the data. `options.replacer` is a function that is passed to `JSON.stringify` to serialize the data.
 
-```ts
+```js
 import { createJSONStorage } from 'zustand/middleware'
 
 const storage = createJSONStorage(() => sessionStorage, {
@@ -460,7 +464,7 @@ const storage = createJSONStorage(() => sessionStorage, {
   },
   replacer: (key, value) => {
     // NOTE: the result of `.toJSON()` is passed to the
-    // replacer function as value if is available so
+    // replacer function as value if it is available so
     // a Date is always a `string` at this point
     if (key === 'someDate') return { type: 'date', value }
     return value
@@ -470,8 +474,8 @@ const storage = createJSONStorage(() => sessionStorage, {
 
 ## Hydration and asynchronous storages
 
-To explain what is the "cost" of asynchronous storages,
-you need to understand what is hydration.
+To explain what the "cost" of asynchronous storages is,
+you need to understand what hydration is.
 
 In a nutshell, hydration is a process
 of retrieving persisted state from the storage
@@ -501,14 +505,14 @@ For example, your app might think the user
 is not logged in because it's the default,
 but in reality the store has not been hydrated yet.
 
-If your app does depends on the persisted state at page load,
+If your app does depend on the persisted state at page load,
 see [_How can I check if my store has been hydrated_](#how-can-i-check-if-my-store-has-been-hydrated)
 in the [FAQ](#faq) section below.
 
 ### Usage in Next.js
 
-NextJS uses Server Side Rendering, and it will compare the rendered component on the server with the one rendered on client.
-But since you are using data from browser to change your component, the two renders will differ and Next will throw a warning at you.
+Next.js uses server-side rendering, and it will compare the rendered component on the server with the one rendered on client.
+But since you are using data from browser to change your component, the two renders will differ and Next.js will throw a warning at you.
 
 The errors usually are:
 
@@ -583,7 +587,7 @@ There are a few different ways to do this.
 You can use the [`onRehydrateStorage`](#onrehydratestorage)
 listener function to update a field in the store:
 
-```ts
+```jsx
 const useBoundStore = create(
   persist(
     (set, get) => ({
@@ -619,7 +623,7 @@ export default function App() {
 
 You can also create a custom `useHydration` hook:
 
-```ts
+```js
 const useBoundStore = create(persist(...))
 
 const useHydration = () => {
@@ -650,7 +654,7 @@ If the storage you want to use does not match the expected API, you can create y
 
 ```ts
 import { create } from 'zustand'
-import { persist, createJSONStorage, StateStorage } from 'zustand/middleware'
+import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware'
 import { get, set, del } from 'idb-keyval' // can use anything: IndexedDB, Ionic Storage, etc.
 
 // Custom storage object
@@ -685,11 +689,12 @@ export const useBoundStore = create(
 
 If you're using a type that `JSON.stringify()` doesn't support, you'll need to write your own serialization/deserialization code. However, if this is tedious, you can use third-party libraries to serialize and deserialize different types of data.
 
-For example, [Superjson](https://github.com/blitz-js/superjson) can serialize data along with its type, allowing the data to be parsed back to its original type upon deserialization
+For example, [Superjson](https://github.com/blitz-js/superjson) can serialize data along with its type, allowing the data to be parsed back to its original type upon deserialization.
 
 ```ts
-import superjson from 'superjson' //  can use anything: serialize-javascript, devalue, etc.
-import { PersistStorage } from 'zustand/middleware'
+import superjson from 'superjson' // can use anything: serialize-javascript, devalue, etc.
+import { create } from 'zustand'
+import { persist, type PersistStorage } from 'zustand/middleware'
 
 interface BearState {
   bear: Map<string, string>
@@ -737,7 +742,9 @@ You can use the Persist API to create your own implementation,
 similar to the example below:
 
 ```ts
-type StoreWithPersist = Mutate<StoreApi<State>, [["zustand/persist", unknown]]>
+import type { Mutate, StoreApi } from 'zustand'
+
+type StoreWithPersist = Mutate<StoreApi<State>, [['zustand/persist', unknown]]>
 
 export const withStorageDOMEvents = (store: StoreWithPersist) => {
   const storageEventCallback = (e: StorageEvent) => {
@@ -759,10 +766,10 @@ withStorageDOMEvents(useBoundStore)
 
 ### How do I use it with TypeScript
 
-Basic typescript usage doesn't require anything special
+Basic TypeScript usage doesn't require anything special
 except for writing `create<State>()(...)` instead of `create(...)`.
 
-```tsx
+```ts
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
@@ -794,12 +801,9 @@ Let's say your state uses `Map` to handle a list of `transactions`,
 then you can convert the `Map` into an `Array` in the `storage` prop which is shown below:
 
 ```ts
-
 interface BearState {
-  .
-  .
-  .
-  transactions: Map<any>
+  // ...
+  transactions: Map<string, any>
 }
 
   storage: {

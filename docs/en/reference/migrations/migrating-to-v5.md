@@ -1,11 +1,12 @@
 ---
-title: How to Migrate to v5 from v4
+title: How to migrate to v5 from v4
+description: How to migrate a Zustand app from v4 to v5, covering breaking changes and their fixes
 nav: 37
 ---
 
-# How to Migrate to v5 from v4
+# How to migrate to v5 from v4
 
-We highly recommend to update to the latest version of v4, before migrating to v5. It will show all deprecation warnings without breaking your app.
+We highly recommend updating to the latest version of v4 before migrating to v5. It will show all deprecation warnings without breaking your app.
 
 ## Changes in v5
 
@@ -21,13 +22,13 @@ We highly recommend to update to the latest version of v4, before migrating to v
 - Persist middleware behavioral change
 - Other small improvements (technically breaking changes)
 
-## Migration Guide
+## Migration guide
 
 ### Using custom equality functions such as `shallow`
 
-The `create` function in v5 does not support customizing equality function.
+The `create` function in v5 does not support customizing the equality function.
 
-If you use custom equality function such as `shallow`,
+If you use a custom equality function such as `shallow`,
 the easiest migration is to use `createWithEqualityFn`.
 
 ```js
@@ -66,7 +67,7 @@ import { createWithEqualityFn as create } from 'zustand/traditional'
 // The rest is the same as v4
 ```
 
-Alternatively, for the `shallow` use case, you can use `useShallow` hook:
+Alternatively, for the `shallow` use case, you can use the `useShallow` hook:
 
 ```js
 // v5
@@ -124,7 +125,7 @@ Here's another example that may cause infinite loops.
 ```js
 // v4
 const action = useMainStore((state) => {
-  return state.action ?? () => {}
+  return state.action ?? (() => {})
 })
 ```
 
@@ -147,7 +148,7 @@ Alternatively, if you need v4 behavior, `createWithEqualityFn` will do.
 import { createWithEqualityFn as create } from 'zustand/traditional'
 ```
 
-### Stricter types when setState's replace flag is set (Typescript only)
+### Stricter types when setState's replace flag is set (TypeScript only)
 
 ```diff
 - setState:
@@ -175,17 +176,17 @@ store.setState({ key: 'value' }, true)
 store.setState({}, true) // Error
 ```
 
-#### Handling Dynamic `replace` Flag
+#### Handling dynamic `replace` flag
 
 If the value of the `replace` flag is dynamic and determined at runtime, you might face issues. To handle this, you can use a workaround by annotating the `replace` parameter with the parameters of the `setState` function:
 
 ```ts
 const replaceFlag = Math.random() > 0.5
-const args = [{ bears: 5 }, replaceFlag] as Parameters<typeof useBearStore.setState>
+const args = [{ bears: 5 }, replaceFlag] as Parameters<typeof store.setState>
 store.setState(...args)
 ```
 
-#### Persist middleware no longer stores item at store creation
+### Persist middleware no longer stores item at store creation
 
 Previously, the `persist` middleware stored the initial state during store creation. This behavior has been removed in v5 (and v4.5.5).
 

@@ -1,5 +1,6 @@
 ---
 title: Setup with Next.js
+description: How to set up Zustand stores per request in Next.js with the Pages Router and App Router
 nav: 15
 ---
 
@@ -8,8 +9,8 @@ nav: 15
 
 [Next.js](https://nextjs.org) is a popular server-side rendering framework for React that presents
 some unique challenges for using Zustand properly.
-Keep in mind that Zustand store is a global
-variable (AKA module state) making it optional to use a `Context`.
+Keep in mind that a Zustand store is a global
+variable (AKA module state), making it optional to use a `Context`.
 These challenges include:
 
 - **Per-request store:** A Next.js server can handle multiple requests simultaneously. This means
@@ -19,7 +20,7 @@ These challenges include:
   in "hydration errors." The store will have to be initialized on the server and then
   re-initialized on the client with the same data in order to avoid that. Please read more about
   that in our [SSR and Hydration](./ssr-and-hydration.md) guide.
-- **SPA routing friendly:** Next.js supports a hybrid model for client side routing, which means
+- **SPA routing friendly:** Next.js supports a hybrid model for client-side routing, which means
   that in order to reset a store, we need to initialize it at the component level using a
   `Context`.
 - **Server caching friendly:** Recent versions of Next.js (specifically applications using the App
@@ -34,12 +35,12 @@ We have these general recommendations for the appropriate use of Zustand:
   meant to be stateful. Having an RSC read from or write values to a global store violates the
   architecture of Next.js.
 
-### Creating a store per request
+## Creating a store per request
 
 Let's write our store factory function that will create a new store for each
 request.
 
-```json
+```jsonc
 // tsconfig.json
 {
   "compilerOptions": {
@@ -57,21 +58,21 @@ request.
     "incremental": true,
     "plugins": [
       {
-        "name": "next"
-      }
+        "name": "next",
+      },
     ],
     "paths": {
-      "@/*": ["./src/*"]
-    }
+      "@/*": ["./src/*"],
+    },
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules"],
 }
 ```
 
-> **Note:** do not forget to remove all comments from your `tsconfig.json` file.
+> **Note:** Do not forget to remove all comments from your `tsconfig.json` file.
 
-### Initializing the store
+## Initializing the store
 
 ```ts
 // src/stores/counter-store.ts
@@ -101,7 +102,7 @@ export const createCounterStore = (initState: CounterState = defaultInitState) =
 }
 ```
 
-### Providing the store
+## Providing the store
 
 Let's use the `createCounterStore` in our component and share it using a context provider.
 
@@ -137,20 +138,20 @@ export const useCounterStore = <T,>(selector: (store: CounterStore) => T): T => 
 }
 ```
 
-> **Note:** In this example, we ensure that this component is re-render-safe by checking the
-> value of the reference, so that the store is only created once. This component will only be
+> **Note:** In this example, we ensure that this component is re-render-safe by creating it in a
+> `useState` initializer, so that the store is only created once. This component will only be
 > rendered once per request on the server, but might be re-rendered multiple times on the client if
 > there are stateful client components located above this component in the tree, or if this component
 > also contains other mutable state that causes a re-render.
 
-### Using the store with different architectures
+## Using the store with different architectures
 
 There are two architectures for a Next.js application: the
 [Pages Router](https://nextjs.org/docs/pages/building-your-application/routing) and the
 [App Router](https://nextjs.org/docs/app/building-your-application/routing). The usage of Zustand on
 both architectures should be the same with slight differences related to each architecture.
 
-#### Pages Router
+### Pages Router
 
 ```tsx
 // src/components/pages/home-page.tsx
@@ -175,7 +176,7 @@ export const HomePage = () => {
 ```
 
 ```tsx
-// src/_app.tsx
+// src/pages/_app.tsx
 import type { AppProps } from 'next/app'
 
 import { CounterStoreProvider } from '@/providers/counter-store-provider'
@@ -198,7 +199,7 @@ export default function Home() {
 }
 ```
 
-> **Note:** creating a store per route would require creating and sharing the store
+> **Note:** Creating a store per route would require creating and sharing the store
 > at page (route) component level. Try not to use this if you do not need to create
 > a store per route.
 
@@ -216,7 +217,7 @@ export default function Home() {
 }
 ```
 
-#### App Router
+### App Router
 
 ```tsx
 // src/components/pages/home-page.tsx
@@ -281,7 +282,7 @@ export default function Home() {
 }
 ```
 
-> **Note:** creating a store per route would require creating and sharing the store
+> **Note:** Creating a store per route would require creating and sharing the store
 > at page (route) component level. Try not to use this if you do not need to create
 > a store per route.
 

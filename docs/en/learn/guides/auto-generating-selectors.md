@@ -1,11 +1,12 @@
 ---
-title: Auto Generating Selectors
+title: Auto-generating selectors
+description: Generate typed selector hooks automatically for every property and action in a Zustand store.
 nav: 14
 ---
 
 We recommend using selectors when using either the properties or actions from the store. You can access values from the store like so:
 
-```typescript
+```ts
 const bears = useBearStore((state) => state.bears)
 ```
 
@@ -13,7 +14,7 @@ However, writing these could be tedious. If that is the case for you, you can au
 
 ## Create the following function: `createSelectors`
 
-```typescript
+```ts
 import { StoreApi, UseBoundStore } from 'zustand'
 
 type WithSelectors<S> = S extends { getState: () => infer T }
@@ -33,7 +34,9 @@ const createSelectors = <S extends UseBoundStore<StoreApi<object>>>(_store: S) =
 
 If you have a store like this:
 
-```typescript
+```ts
+import { create } from 'zustand'
+
 interface BearState {
   bears: number
   increase: (by: number) => void
@@ -49,13 +52,13 @@ const useBearStoreBase = create<BearState>()((set) => ({
 
 Apply that function to your store:
 
-```typescript
+```ts
 const useBearStore = createSelectors(useBearStoreBase)
 ```
 
 Now the selectors are auto generated and you can access them directly:
 
-```typescript
+```ts
 // get the property
 const bears = useBearStore.use.bears()
 
@@ -67,7 +70,7 @@ const increment = useBearStore.use.increment()
 
 If you are using a vanilla store, use the following `createSelectors` function:
 
-```typescript
+```ts
 import { StoreApi, useStore } from 'zustand'
 
 type WithSelectors<S> = S extends { getState: () => infer T }
@@ -87,7 +90,7 @@ const createSelectors = <S extends StoreApi<object>>(_store: S) => {
 
 The usage is the same as a React store. If you have a store like this:
 
-```typescript
+```ts
 import { createStore } from 'zustand'
 
 interface BearState {
@@ -105,13 +108,13 @@ const store = createStore<BearState>()((set) => ({
 
 Apply that function to your store:
 
-```typescript
+```ts
 const useBearStore = createSelectors(store)
 ```
 
 Now the selectors are auto generated and you can access them directly:
 
-```typescript
+```ts
 // get the property
 const bears = useBearStore.use.bears()
 
@@ -121,7 +124,7 @@ const increment = useBearStore.use.increment()
 
 ## Live Demo
 
-For a working example of this, see the [Code Sandbox](https://codesandbox.io/s/zustand-auto-generate-selectors-forked-rl8v5e?file=/src/selectors.ts).
+For a working example of this, see the [CodeSandbox](https://codesandbox.io/s/zustand-auto-generate-selectors-forked-rl8v5e?file=/src/selectors.ts).
 
 ## Third-party Libraries
 

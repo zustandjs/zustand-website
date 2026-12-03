@@ -1,5 +1,6 @@
 ---
 title: Immutable state and merging
+description: How Zustand's set function merges state one level deep and how to update nested objects immutably.
 nav: 7
 ---
 
@@ -7,7 +8,7 @@ Like with React's `useState`, we need to update state immutably.
 
 Here's a typical example:
 
-```jsx
+```js
 import { create } from 'zustand'
 
 const useCountStore = create((set) => ({
@@ -35,7 +36,7 @@ set((state) => ({ count: state.count + 1 }))
 The `set` function merges state at only one level.
 If you have a nested object, you need to merge them explicitly. You will use the spread operator pattern like so:
 
-```jsx
+```js
 import { create } from 'zustand'
 
 const useCountStore = create((set) => ({

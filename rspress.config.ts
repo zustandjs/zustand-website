@@ -111,7 +111,7 @@ export default defineConfig({
   ],
   root: 'docs',
   title: 'Zustand Docs',
-  description: 'A multilingual Rspress documentation site.',
+  description: 'Bear necessities for state management in React. Small, fast, and scalable.',
   lang: 'en',
   icon: '/favicon.ico',
   logo: '/favicon.ico',
@@ -121,10 +121,11 @@ export default defineConfig({
       lang: 'en',
       label: 'English',
       title: 'Zustand Docs',
-      description: 'A multilingual Rspress documentation site.',
+      description: 'Bear necessities for state management in React. Small, fast, and scalable.',
     },
   ],
   themeConfig: {
+    lastUpdated: true,
     editLink: {
       docRepoBaseUrl: 'https://github.com/zustandjs/zustand-website/tree/main/docs',
     },

@@ -1,16 +1,17 @@
 ---
 pageType: home
+description: Zustand is a small, fast, and scalable state management library for React built on hooks.
 
 hero:
   text: Bear necessities for React state
   tagline: A tiny, predictable store with hooks-first ergonomics and escape hatches that stay out of your way.
   actions:
     - theme: brand
-      text: Introduction
+      text: Get started
       link: /learn/getting-started/introduction
     - theme: alt
-      text: Quick Start
-      link: /learn
+      text: Tutorial
+      link: /learn/guides/tutorial-tic-tac-toe
 features:
   - title: Minimal API, fast adoption
     details: Create a store with a single hook, subscribe with selectors, and avoid boilerplate or providers.

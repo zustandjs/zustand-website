@@ -1,10 +1,10 @@
 ---
-title: 'Tutorial: Tic-Tac-Toe'
-description: Building a game
+title: 'Tutorial: tic-tac-toe'
+description: Build a tic-tac-toe game with React and Zustand, step by step, including a time-travel feature.
 nav: 3
 ---
 
-# Tutorial: Tic-Tac-Toe
+# Tutorial: tic-tac-toe
 
 ## Building a game
 
@@ -18,10 +18,10 @@ app, and fully understanding it will give you a deep understanding of React and 
 
 The tutorial is divided into several sections:
 
-- Setup for the tutorial will give you a starting point to follow the tutorial.
-- Overview will teach you the fundamentals of React: components, props, and state.
-- Completing the game will teach you the most common techniques in React development.
-- Adding time travel will give you a deeper insight into the unique strengths of React.
+- **Building the board** gives you a starting point: a grid of squares rendered from state.
+- **Lifting state up**, **Taking turns**, and **Declaring a winner or draw** teach you how to move
+  state into a Zustand store and complete the game.
+- **Adding time travel** shows you how to keep a history of moves and jump back to any of them.
 
 ### What are you building?
 
@@ -297,7 +297,7 @@ parent `Board` component instead of in each `Square` component. The `Board` comp
 > components in sync with each other and with their parent.
 
 Let's take this opportunity to try it out. Edit the `Board` component so that it declares a state
-variable named squares that defaults to an array of 9 nulls corresponding to the 9 squares:
+variable named `squares` that defaults to an array of 9 nulls corresponding to the 9 squares:
 
 ```jsx
 import { create } from 'zustand'
@@ -357,14 +357,14 @@ cannot update the `Board`'s component state directly from `Square` component.
 
 Instead, you'll pass down a function from the Board component to the `Square` component, and you'll
 have `Square` component call that function when a square is clicked. You'll start with the function
-that the `Square` component will call when it is clicked. You'll call that function `onSquareClick`:
+that the `Square` component will call when it is clicked. You'll call that function `onSquareClick`.
 
 Now you'll connect the `onSquareClick` prop to a function in the `Board` component that you'll name
 `handleClick`. To connect `onSquareClick` to `handleClick` you'll pass an inline function to the
-`onSquareClick` prop of the first Square component:
+`onSquareClick` prop of the `Square` component:
 
 ```jsx
-<Square key={squareIndex} value={square} onSquareClick={() => handleClick(i)} />
+<Square key={squareIndex} value={square} onSquareClick={() => handleClick(squareIndex)} />
 ```
 
 Lastly, you will define the `handleClick` function inside the `Board` component to update the
@@ -372,9 +372,9 @@ squares array holding your board's state.
 
 The `handleClick` function should take the index of the square to update and create a copy of the
 `squares` array (`nextSquares`). Then, `handleClick` updates the `nextSquares` array by adding `X`
-to the square at the specified index (`i`) if is not already filled.
+to the square at the specified index (`i`) if it is not already filled.
 
-```jsx {5-10,27}
+```jsx {5-10,24}
 export default function Board() {
   const squares = useGameStore((state) => state.squares)
   const setSquares = useGameStore((state) => state.setSquares)
@@ -406,7 +406,7 @@ export default function Board() {
 ```
 
 > [!WARNING]
-> Note how in `handleClick` function, you call `.slice()` to create a copy of the squares array
+> Note how in the `handleClick` function, you call `.slice()` to create a copy of the squares array
 > instead of modifying the existing array.
 
 ### Taking turns
@@ -417,7 +417,7 @@ board.
 You'll set the first move to be `'X'` by default. Let's keep track of this by adding another piece
 of state to the `useGameStore` hook:
 
-```jsx {2,12-18}
+```jsx {2,9-13}
 const useGameStore = create(
   combine({ squares: Array(9).fill(null), xIsNext: true }, (set) => {
     return {
@@ -478,12 +478,12 @@ export default function Board() {
 ### Declaring a winner or draw
 
 Now that the players can take turns, you'll want to show when the game is won or drawn and there
-are no more turns to make. To do this you'll add three helper functions. The first helper function
-called `calculateWinner` that takes an array of 9 squares, checks for a winner and returns `'X'`,
-`'O'`, or `null` as appropriate. The second helper function called `calculateTurns` that takes the
+are no more turns to make. To do this you'll add three helper functions. The first helper function,
+called `calculateWinner`, takes an array of 9 squares, checks for a winner, and returns `'X'`,
+`'O'`, or `null` as appropriate. The second helper function, called `calculateTurns`, takes the
 same array, checks for remaining turns by filtering out only `null` items, and returns the count of
-them. The last helper called `calculateStatus` that takes the remaining turns, the winner, and the
-current player (`'X' or 'O'`):
+them. The last helper, called `calculateStatus`, takes the winner, the remaining turns, and the
+current player (`'X'` or `'O'`):
 
 ```js
 function calculateWinner(squares) {
@@ -521,7 +521,7 @@ function calculateStatus(winner, turns, player) {
 
 You will use the result of `calculateWinner(squares)` in the Board component's `handleClick`
 function to check if a player has won. You can perform this check at the same time you check if a
-user has clicked a square that already has a `'X'` or and `'O'`. We'd like to return early in
+user has clicked a square that already has an `'X'` or an `'O'`. We'd like to return early in
 both cases:
 
 ```js {2}
@@ -534,12 +534,12 @@ function handleClick(i) {
 }
 ```
 
-To let the players know when the game is over, you can display text such as `'Winner: X'` or
-`'Winner: O'`. To do that you'll add a `status` section to the `Board` component. The status will
+To let the players know when the game is over, you can display text such as `'Winner X'` or
+`'Winner O'`. To do that you'll add a `status` section to the `Board` component. The status will
 display the winner or draw if the game is over and if the game is ongoing you'll display which
 player's turn is next:
 
-```jsx {6-7,9,20-21,40}
+```jsx {6-7,9,20-21,36}
 export default function Board() {
   const xIsNext = useGameStore((state) => state.xIsNext)
   const setXIsNext = useGameStore((state) => state.setXIsNext)
@@ -700,7 +700,7 @@ function calculateStatus(winner, turns, player) {
 
 ### Adding time travel
 
-As a final exercise, let's make it possible to “go back in time” and revisit previous moves in the
+As a final exercise, let's make it possible to "go back in time" and revisit previous moves in the
 game.
 
 If you had directly modified the squares array, implementing this time-travel feature would be very
@@ -737,10 +737,10 @@ By placing the `history` state in the `Game` component, you can remove the `squa
 component. This change allows the `Game` component to have full control over the `Board`'s
 component data and instruct the `Board` component to render previous turns from the `history`.
 
-First, add a `Game` component with `export default` and remove it from `Board` component. Here is
+First, add a `Game` component with `export default` and remove it from the `Board` component. Here is
 what the code should look like:
 
-```jsx {1,44-61}
+```jsx {1,40-57}
 function Board() {
   const xIsNext = useGameStore((state) => state.xIsNext)
   const setXIsNext = useGameStore((state) => state.setXIsNext)
@@ -802,7 +802,7 @@ export default function Game() {
 
 Add some state to the `useGameStore` hook to track the history of moves:
 
-```js {2,4-11}
+```js {2,4-8}
 const useGameStore = create(
   combine({ history: [Array(9).fill(null)], xIsNext: true }, (set) => {
     return {
@@ -940,8 +940,7 @@ an updated array; now it passes the updated squares array to `onPlay`.
 The `handlePlay` function needs to update the `Game` component's state to trigger a re-render.
 Instead of using `setSquares`, you'll update the `history` state variable by appending the updated
 squares array as a new `history` entry. You also need to toggle `xIsNext`, just as the `Board`
-component used
-to do.
+component used to do.
 
 ```js {2-3}
 function handlePlay(nextSquares) {
@@ -1098,15 +1097,15 @@ function calculateStatus(winner, turns, player) {
 Since you are recording the tic-tac-toe game's history, you can now display a list of past moves to
 the player.
 
-You already have an array of `history` moves in store, so now you need to transform it to an array
+You already have an array of `history` moves in the store, so now you need to transform it to an array
 of React elements. In JavaScript, to transform one array into another, you can use the Array
-`.map()` method:
+`.map()` method.
 
 You'll use `map` to transform your `history` of moves into React elements representing buttons on the
 screen, and display a list of buttons to **jump** to past moves. Let's `map` over the `history` in
 the `Game` component:
 
-```jsx {13-15,29-44}
+```jsx {13-15,29-40}
 export default function Game() {
   const history = useGameStore((state) => state.history)
   const setHistory = useGameStore((state) => state.setHistory)
@@ -1157,7 +1156,7 @@ Before you can implement the `jumpTo` function, you need the `Game` component to
 step the user is currently viewing. To do this, define a new state variable called `currentMove`,
 which will start at `0`:
 
-```js {3,14-21}
+```js {2,9-16}
 const useGameStore = create(
   combine({ history: [Array(9).fill(null)], currentMove: 0, xIsNext: true }, (set) => {
     return {
@@ -1184,13 +1183,13 @@ const useGameStore = create(
 )
 ```
 
-Next, update the `jumpTo` function inside `Game` component to update that `currentMove`. You’ll
-also set `xIsNext` to `true` if the number that you’re changing `currentMove` to is even.
+Next, update the `jumpTo` function inside the `Game` component to update that `currentMove`. You'll
+also set `xIsNext` to `true` if the number that you're changing `currentMove` to is even.
 
 ```js {2-3}
 function jumpTo(nextMove) {
   setCurrentMove(nextMove)
-  setXIsNext(currentMove % 2 === 0)
+  setXIsNext(nextMove % 2 === 0)
 }
 ```
 
@@ -1273,11 +1272,11 @@ If you look closely at the code, you'll see that `xIsNext` is `true` when `curre
 `false` when `currentMove` is odd. This means that if you know the value of `currentMove`, you can
 always determine what `xIsNext` should be.
 
-There's no need to store `xIsNext` separately in the state. It’s better to avoid redundant state
+There's no need to store `xIsNext` separately in the state. It's better to avoid redundant state
 because it can reduce bugs and make your code easier to understand. Instead, you can calculate
 `xIsNext` based on `currentMove`:
 
-```jsx {6,13,17}
+```jsx {6}
 export default function Game() {
   const history = useGameStore((state) => state.history)
   const setHistory = useGameStore((state) => state.setHistory)
@@ -1326,17 +1325,17 @@ export default function Game() {
 }
 ```
 
-You no longer need the `xIsNext` state declaration or the calls to `setXIsNext`. Now, there’s no
+You no longer need the `xIsNext` state declaration or the calls to `setXIsNext`. Now, there's no
 chance for `xIsNext` to get out of sync with `currentMove`, even if you make a mistake while coding
 the components.
 
 ### Wrapping up
 
-Congratulations! You’ve created a tic-tac-toe game that:
+Congratulations! You've created a tic-tac-toe game that:
 
 - Lets you play tic-tac-toe,
-- Indicates when a player has won the game or when is drawn,
-- Stores a game’s history as a game progresses,
-- Allows players to review a game’s history and see previous versions of a game’s board.
+- Indicates when a player has won the game or when the game is drawn,
+- Stores a game's history as a game progresses,
+- Allows players to review a game's history and see previous versions of a game's board.
 
-Nice work! We hope you now feel like you have a decent grasp of how React and Zustand works.
+Nice work! We hope you now feel like you have a decent grasp of how React and Zustand work.

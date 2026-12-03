@@ -1,6 +1,6 @@
 ---
 title: Reference
-description: API-first reference for stores, hooks, middlewares, and integrations.
+description: API-first reference for stores, hooks, middleware, and integrations.
 ---
 
 ## APIs
@@ -20,7 +20,7 @@ React hooks for reading and subscribing to store state.
 - [`useStoreWithEqualityFn`](./hooks/use-store-with-equality-fn.md) — Like `useStore`, but with a custom equality function.
 - [`useShallow`](./hooks/use-shallow.md) — Derive a stable reference from a selector using shallow comparison.
 
-## Middlewares
+## Middleware
 
 Composable middleware functions for extending store behavior.
 

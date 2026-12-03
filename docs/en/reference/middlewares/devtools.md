@@ -11,7 +11,7 @@ without Redux. Read more about the benefits of using [Redux DevTools for debuggi
 
 > [!WARNING]
 > In order to use `devtools` from `zustand/middleware` you need to install
-> `@redux-devtools/extension` library.
+> the `@redux-devtools/extension` library.
 
 ```js
 const nextStateCreatorFn = devtools(stateCreatorFn, devtoolsOptions)
@@ -28,7 +28,7 @@ const nextStateCreatorFn = devtools(stateCreatorFn, devtoolsOptions)
   - [Cleanup](#cleanup)
 - [Troubleshooting](#troubleshooting)
   - [Only one store is displayed](#only-one-store-is-displayed)
-  - [Action names are labeled as 'anonymous'](#all-action-names-are-labeled-as-anonymous)
+  - [All action names are labeled as 'anonymous'](#all-action-names-are-labeled-as-anonymous)
 
 ## Types
 
@@ -52,10 +52,10 @@ devtools<T>(stateCreatorFn: StateCreator<T, [], []>, devtoolsOptions?: DevtoolsO
 
 - `stateCreatorFn`: A function that takes `set` function, `get` function and `store` as arguments.
   Usually, you will return an object with the methods you want to expose.
-- **optional** `devtoolsOptions`: An object to define `Redux Devtools` options.
+- **optional** `devtoolsOptions`: An object to define Redux DevTools options.
   - **optional** `name`: A custom identifier for the connection in the Redux DevTools.
-  - **optional** `enabled`: Defaults to `true` when is on development mode, and defaults to `false`
-    when is on production mode. Enables or disables the Redux DevTools integration
+  - **optional** `enabled`: Defaults to `true` in development mode, and defaults to `false`
+    in production mode. Enables or disables the Redux DevTools integration
     for this store.
   - **optional** `anonymousActionType`: Defaults to the inferred action type or `anonymous` if
     unavailable. A string to use as the action type for anonymous mutations in the Redux DevTools.
@@ -72,10 +72,10 @@ devtools<T>(stateCreatorFn: StateCreator<T, [], []>, devtoolsOptions?: DevtoolsO
 
 ### Debugging a store
 
-This example shows you how you can use `Redux Devtools` to debug a store
+This example shows you how you can use Redux DevTools to debug a store.
 
 ```ts
-import { create, StateCreator } from 'zustand'
+import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 
 type JungleStore = {
@@ -97,7 +97,7 @@ const useJungleStore = create<JungleStore>()(
 
 ### Debugging a Slices pattern based store
 
-This example shows you how you can use `Redux Devtools` to debug a Slices pattern based store
+This example shows you how you can use Redux DevTools to debug a Slices pattern based store.
 
 ```ts
 import { create, StateCreator } from 'zustand'
@@ -210,21 +210,21 @@ const useStore = create(
 useStore.devtools.cleanup()
 ```
 
-This is particularly useful in applications that wrap store in context or create multiple stores dynamically.
+This is particularly useful in applications that wrap stores in context or create multiple stores dynamically.
 
 ## Troubleshooting
 
 ### Only one store is displayed
 
-By default, `Redux Devtools` only show one store at a time, so in order to see other stores you
-need to use store selector and choose a different store.
+By default, Redux DevTools only shows one store at a time, so in order to see other stores you
+need to use the store selector and choose a different store.
 
 ### All action names are labeled as 'anonymous'
 
-If an action type name is not provided, it is defaulted to "anonymous". You can customize this
-default value by providing a `anonymousActionType` parameter:
+If an action type name is not provided, it defaults to 'anonymous'. You can customize this
+default value by providing an `anonymousActionType` option.
 
-For instance the next example doesn't have action type name:
+For instance, the next example doesn't have action type names:
 
 ```ts
 import { create, StateCreator } from 'zustand'
@@ -247,7 +247,6 @@ const createBearSlice: StateCreator<JungleStore, [['zustand/devtools', never]], 
 ) => ({
   bears: 0,
   addBear: () => set((state) => ({ bears: state.bears + 1 })),
-  eatFish: () => set((state) => ({ fishes: state.fishes - 1 })),
 })
 
 const createFishSlice: StateCreator<JungleStore, [['zustand/devtools', never]], [], FishSlice> = (
@@ -269,7 +268,7 @@ In order to fix the previous example, we need to provide an action type name as 
 Additionally, to preserve the default behavior of the replacement logic, the second parameter
 should be set to `undefined`.
 
-Here's the fixed previous example
+Here's the fixed previous example:
 
 ```ts
 import { create, StateCreator } from 'zustand'
@@ -311,4 +310,4 @@ const useJungleStore = create<JungleStore>()(
 
 > [!WARNING]
 > Do not set the second parameter to `true` or `false` unless you want to override the default
-> replacement logic
+> replacement logic.
