@@ -207,9 +207,15 @@ renaming a field).
 > Default: `undefined`
 
 Migrates a stored state whose version doesn't match [`version`](#version). It receives the stored
-state and the stored version, and must return a state compatible with the current version (or a
-promise of one). The migrated state is merged into the store and written back to storage. See
+state and the stored version, and must return a state compatible with the current version, either
+directly or through a `PromiseLike`. The migrated state is merged into the store and written back
+to storage. See
 [Persisting a state through versioning and migrations](#persisting-a-state-through-versioning-and-migrations).
+
+A `PromiseLike` only needs a chainable `then(onFulfilled, onRejected)` method that supports omitted
+handlers; it doesn't need `catch` or `finally`. Because of this, any result with a callable `then`
+property is treated as a promise-like value, even a plain state object. Don't return a state that
+has an action named `then`; give the action a different name.
 
 #### `merge`
 
@@ -261,10 +267,18 @@ store.persist: {
   `setOptions({ storage: createJSONStorage(() => sessionStorage) })`.
 - `clearStorage()`: Removes the item stored under [`name`](#name). The in-memory state is not
   changed.
-- `rehydrate()`: Reads the storage and hydrates the store again. Returns a promise that resolves
-  when hydration has finished.
+- `rehydrate()`: Reads the storage and hydrates the store again. Returns a native `Promise` that
+  resolves when hydration has finished, so `await`, `.then()`, `.catch()` and `.finally()` all
+  work. With a synchronous storage and migration, the state is restored and hydration listeners
+  are notified before `rehydrate()` returns, but callbacks attached to the returned promise always
+  run asynchronously. If writing the migrated state back to storage fails, the error is passed to
+  the callback returned by [`onRehydrateStorage`](#onrehydratestorage) and `hasHydrated()` stays
+  `false`; awaiting `rehydrate()` doesn't throw it unless that callback throws.
 - `hasHydrated()`: A non-reactive getter that returns `true` once hydration has finished. It
-  becomes `false` again while a [`rehydrate()`](#persist-api) is running.
+  becomes `false` again while a [`rehydrate()`](#persist-api) is running. If a migration is written
+  back through a storage whose `setItem` returns a promise-like value, hydration finishes only once
+  that write settles, even when reading and migrating are synchronous. Use
+  `await store.persist.rehydrate()` before relying on hydration having finished.
 - `onHydrate(listener)`: Calls `listener` with the current state whenever hydration starts.
   Returns an unsubscribe function.
 - `onFinishHydration(listener)`: Calls `listener` with the hydrated state whenever hydration
@@ -277,7 +291,12 @@ store.persist: {
 
 Creates a [`storage`](#storage) from any engine that stores strings. `getStorage` returns the
 engine (an object with `getItem`, `setItem` and `removeItem`, see [`StateStorage`](#storage-types));
-it is called once, and if it throws, `createJSONStorage` returns `undefined`.
+it is called once, and if it throws, `createJSONStorage` returns `undefined`. The engine's `getItem`
+can return a string or `null` directly, or a `PromiseLike` that resolves to either.
+
+If you call the returned storage's `getItem` yourself, `await` it to handle both synchronous and
+promise-like results. Unlike [`rehydrate()`](#persist-api), it doesn't convert promise-like results
+to a native `Promise`, so `.catch()` and `.finally()` aren't guaranteed.
 
 `options` customizes serialization: `options.replacer` is passed to `JSON.stringify` and
 `options.reviver` is passed to `JSON.parse`. Both have the type
@@ -1482,3 +1501,25 @@ export const usePositionStore = create<PositionStore>()(
 The same applies when you change a default value in your initial state: the default
 [`merge`](#merge) lets stored values win over initial ones, so existing users keep the old value
 until you bump `version` and return the new value from `migrate`.
+
+### `rehydrate()` never settles when `setItem` calls an older Zustand store
+
+When you combine Zustand versions, a custom storage's `setItem` may return the result of an older
+store's `rehydrate()`. Older versions return an internal synchronous thenable instead of a native
+`Promise`. If it rejects, the outer hydration can stay pending, even when `getItem` and `migrate`
+are synchronous: the older thenable reports its rejection only through `.catch()` and ignores the
+rejection handler passed to `.then()`.
+
+Wrap the older store's result in a native `Promise`:
+
+```ts
+setItem: () =>
+  new Promise<void>((resolve, reject) => {
+    const result = legacyStore.persist.rehydrate()
+    if (result) {
+      result.then(resolve).catch(reject)
+    } else {
+      resolve()
+    }
+  })
+```
