@@ -1,7 +1,6 @@
 ---
 title: Immer middleware
 description: How to use the Immer middleware to write simpler immutable state updates in Zustand
-nav: 35
 ---
 
 The [Immer](https://github.com/immerjs/immer) middleware enables you

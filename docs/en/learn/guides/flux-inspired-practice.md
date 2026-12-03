@@ -1,7 +1,6 @@
 ---
 title: Flux-inspired practice
 description: Recommended Flux- and Redux-inspired patterns for organizing Zustand stores and actions.
-nav: 19
 ---
 
 Although Zustand is an unopinionated library, we do recommend a few patterns.

@@ -1,7 +1,6 @@
 ---
 title: Initialize state with props
 description: How to initialize a Zustand store with props using a vanilla store and React context
-nav: 17
 ---
 
 In cases where [dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) is needed, such as when a store should be initialized with props from a component, the recommended approach is to use a vanilla store with React context.

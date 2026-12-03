@@ -1,7 +1,6 @@
 ---
 title: immer
 description: How to perform immutable updates in a store without boilerplate code
-nav: 31
 ---
 
 # immer
@@ -18,18 +17,6 @@ const nextStateCreatorFn = immer(stateCreatorFn)
 
 This page is the API reference for `immer`. For installation and more examples, see the
 [Immer middleware guide](../integrations/immer-middleware.md).
-
-- [Types](#types)
-  - [Signature](#signature)
-  - [Mutator](#mutator)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Updating state without boilerplate code](#updating-state-without-boilerplate-code)
-- [Troubleshooting](#troubleshooting)
-  - [Error: An immer producer returned a new value and modified its draft](#error-an-immer-producer-returned-a-new-value-and-modified-its-draft)
-  - [Error: The plugin for 'MapSet' has not been loaded into Immer](#error-the-plugin-for-mapset-has-not-been-loaded-into-immer)
-  - [Subscribers aren't called after updating a class instance](#subscribers-arent-called-after-updating-a-class-instance)
-  - [Error: Cannot add property, object is not extensible](#error-cannot-add-property-object-is-not-extensible)
 
 ## Types
 

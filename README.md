@@ -35,6 +35,8 @@ Pages live in `docs/en/` and must read well both on the site and when browsed on
 - Write plain Markdown (`.md`). Don't use MDX imports, React components or `:::` containers in pages.
 - For callouts, use GitHub alerts: `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`.
 - Link to other pages with relative file paths, including the extension (`../middlewares/persist.md#version`).
+- Don't write a table of contents. The site shows an "On this page" outline, and GitHub has an Outline button on every Markdown file.
+- Set the sidebar order and labels in the folder's `_meta.json`, not in frontmatter.
 
 ### Code examples
 

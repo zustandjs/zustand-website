@@ -1,7 +1,6 @@
 ---
 title: Practice with no store actions
 description: Define Zustand actions at module level with setState instead of colocating them inside the store.
-nav: 5
 ---
 
 The recommended usage is to colocate actions and states within the store (let your actions be located together with your state).

@@ -1,7 +1,6 @@
 ---
 title: devtools
 description: How to time-travel debug your store
-nav: 29
 ---
 
 # devtools
@@ -16,20 +15,6 @@ without Redux. Read more about the benefits of using [Redux DevTools for debuggi
 ```js
 const nextStateCreatorFn = devtools(stateCreatorFn, devtoolsOptions)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-  - [Mutator](#mutator)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Debugging a store](#debugging-a-store)
-  - [Debugging a Slices pattern based store](#debugging-a-slices-pattern-based-store)
-  - [Filtering actions with actionsDenylist](#filtering-actions-with-actionsdenylist)
-  - [Dispatching actions from the devtools](#dispatching-actions-from-the-devtools)
-  - [Cleanup](#cleanup)
-- [Troubleshooting](#troubleshooting)
-  - [Only one store is displayed](#only-one-store-is-displayed)
-  - [All action names are labeled as 'anonymous'](#all-action-names-are-labeled-as-anonymous)
 
 ## Types
 

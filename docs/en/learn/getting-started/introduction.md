@@ -1,7 +1,6 @@
 ---
 title: Introduction
 description: Install Zustand, create your first store, and bind it to your React components.
-nav: 1
 ---
 
 ![Logo Zustand](./bear.jpg)

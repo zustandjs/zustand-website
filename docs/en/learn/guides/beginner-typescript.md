@@ -1,7 +1,6 @@
 ---
 title: Beginner TypeScript guide
 description: How to create, use, and compose type-safe Zustand stores with TypeScript
-nav: 12
 ---
 
 Zustand is a lightweight state manager, particularly used with React. Zustand avoids reducers, context, and boilerplate.

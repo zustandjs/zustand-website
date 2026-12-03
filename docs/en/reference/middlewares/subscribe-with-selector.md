@@ -1,7 +1,6 @@
 ---
 title: subscribeWithSelector
 description: How to subscribe to granular store updates in a store
-nav: 33
 ---
 
 # subscribeWithSelector
@@ -11,17 +10,6 @@ nav: 33
 ```js
 const nextStateCreatorFn = subscribeWithSelector(stateCreatorFn)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-  - [Mutator](#mutator)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Subscribing to partial state updates](#subscribing-to-partial-state-updates)
-- [Troubleshooting](#troubleshooting)
-  - [The listener runs on every state change](#the-listener-runs-on-every-state-change)
-  - [The listener doesn't run until the state changes](#the-listener-doesnt-run-until-the-state-changes)
-  - [`Expected 1 arguments, but got 2` when calling `subscribe`](#expected-1-arguments-but-got-2-when-calling-subscribe)
 
 ## Types
 

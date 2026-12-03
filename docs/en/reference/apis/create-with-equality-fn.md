@@ -2,7 +2,6 @@
 title: createWithEqualityFn
 description: How to create efficient stores
 tag: react
-nav: 23
 ---
 
 `createWithEqualityFn` lets you create a React Hook with API utilities attached, just like `create`.
@@ -16,19 +15,6 @@ over when components re-render, improving performance and responsiveness.
 ```js
 const useSomeStore = createWithEqualityFn(stateCreatorFn, defaultEqualityFn)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Updating state based on previous state](#updating-state-based-on-previous-state)
-  - [Updating Primitives in State](#updating-primitives-in-state)
-  - [Updating Objects in State](#updating-objects-in-state)
-  - [Updating Arrays in State](#updating-arrays-in-state)
-  - [Updating state with no store actions](#updating-state-with-no-store-actions)
-  - [Subscribing to state updates](#subscribing-to-state-updates)
-- [Troubleshooting](#troubleshooting)
-  - [I've updated the state, but the screen doesn't update](#ive-updated-the-state-but-the-screen-doesnt-update)
 
 ## Types
 

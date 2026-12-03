@@ -1,7 +1,6 @@
 ---
 title: redux
 description: How to use actions and reducers in a store
-nav: 30
 ---
 
 # redux
@@ -11,17 +10,6 @@ nav: 30
 ```js
 const nextStateCreatorFn = redux(reducerFn, initialState)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-  - [Mutator](#mutator)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Updating state through actions and reducers](#updating-state-through-actions-and-reducers)
-- [Troubleshooting](#troubleshooting)
-  - [`Property 'dispatch' is missing` when passing a type to `createStore`](#property-dispatch-is-missing-when-passing-a-type-to-createstore)
-  - [`dispatch` accepts any action](#dispatch-accepts-any-action)
-  - [Actions don't show up in Redux DevTools](#actions-dont-show-up-in-redux-devtools)
 
 ## Types
 

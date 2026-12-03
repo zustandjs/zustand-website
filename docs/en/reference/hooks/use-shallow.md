@@ -2,7 +2,6 @@
 title: useShallow
 description: How to memoize selector functions
 tag: react
-nav: 27
 ---
 
 `useShallow` is a React Hook that lets you optimize re-renders.
@@ -10,13 +9,6 @@ nav: 27
 ```js
 const memoizedSelector = useShallow(selector)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Writing a memoized selector](#writing-a-memoized-selector)
-- [Troubleshooting](#troubleshooting)
 
 ## Types
 

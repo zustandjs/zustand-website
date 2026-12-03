@@ -1,7 +1,6 @@
 ---
 title: SSR and hydration
 description: How to render a Zustand app on the server and hydrate it on the client without sharing state between requests or causing hydration mismatches
-nav: 16
 ---
 
 Server-side rendering (SSR) renders your components into HTML on the server and sends it to the

@@ -1,7 +1,6 @@
 ---
 title: Connect to state with URL
 description: Sync Zustand store state with the URL hash or query parameters using a custom persist storage.
-nav: 10
 ---
 
 ## Connect State with URL Hash

@@ -1,7 +1,6 @@
 ---
 title: Setup with Next.js
 description: How to set up Zustand stores per request in Next.js with the Pages Router and App Router
-nav: 15
 ---
 
 > [!NOTE]

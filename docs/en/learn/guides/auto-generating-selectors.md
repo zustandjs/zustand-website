@@ -1,7 +1,6 @@
 ---
 title: Auto-generating selectors
 description: Generate typed selector hooks automatically for every property and action in a Zustand store.
-nav: 14
 ---
 
 We recommend using selectors when using either the properties or actions from the store. You can access values from the store like so:

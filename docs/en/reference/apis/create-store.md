@@ -1,7 +1,6 @@
 ---
 title: createStore
 description: How to create vanilla stores
-nav: 22
 ---
 
 `createStore` lets you create a vanilla store that exposes API utilities.
@@ -9,18 +8,6 @@ nav: 22
 ```js
 const someStore = createStore(stateCreatorFn)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Updating state based on previous state](#updating-state-based-on-previous-state)
-  - [Updating Primitives in State](#updating-primitives-in-state)
-  - [Updating Objects in State](#updating-objects-in-state)
-  - [Updating Arrays in State](#updating-arrays-in-state)
-  - [Subscribing to state updates](#subscribing-to-state-updates)
-- [Troubleshooting](#troubleshooting)
-  - [I've updated the state, but the screen doesn't update](#ive-updated-the-state-but-the-screen-doesnt-update)
 
 ## Types
 
