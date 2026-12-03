@@ -72,7 +72,7 @@ Alternatively, for the `shallow` use case, you can use the `useShallow` hook:
 ```js
 // v5
 import { create } from 'zustand'
-import { useShallow } from 'zustand/shallow'
+import { useShallow } from 'zustand/react/shallow'
 
 const useCountStore = create((set) => ({
   count: 0,
@@ -113,7 +113,7 @@ To fix it, use the `useShallow` hook, which will return a stable reference.
 
 ```js
 // v5
-import { useShallow } from 'zustand/shallow'
+import { useShallow } from 'zustand/react/shallow'
 
 const [searchValue, setSearchValue] = useStore(
   useShallow((state) => [state.searchValue, state.setSearchValue]),
