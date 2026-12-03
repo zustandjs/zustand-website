@@ -27,13 +27,13 @@ const nextStateCreatorFn = redux(reducerFn, initialState)
 
 ### Signature
 
-```ts nocheck
+```ts
 redux<T, A extends { type: string }>(reducerFn: (state: T, action: A) => T, initialState: T): StateCreator<T & { dispatch: (action: A) => A }, [['zustand/redux', A]], []>
 ```
 
 ### Mutator
 
-```ts nocheck
+```ts
 ;['zustand/redux', A]
 ```
 
@@ -168,7 +168,7 @@ Here's the `html` code:
 `redux` adds a `dispatch` function to the state, so the state type you pass to `createStore<T>()` or
 `create<T>()` must include it. Passing only the reducer's state type fails:
 
-```ts nocheck
+```ts
 const personStore = createStore<PersonStoreState>()(
   redux(personStoreReducer, personStoreInitialState), // Error: Property 'dispatch' is missing
 )

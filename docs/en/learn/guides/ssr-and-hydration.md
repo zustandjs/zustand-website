@@ -55,7 +55,7 @@ export const App = () => {
 }
 ```
 
-```tsx title="server.tsx" nocheck
+```tsx title="server.tsx"
 import express from 'express'
 import React from 'react'
 import ReactDOMServer from 'react-dom/server'
@@ -148,7 +148,7 @@ import { App } from './app.tsx'
 ReactDOMClient.hydrateRoot(document, <App />)
 ```
 
-```tsx title="server.tsx" nocheck
+```tsx title="server.tsx"
 import express from 'express'
 import React from 'react'
 import ReactDOMServer from 'react-dom/server'

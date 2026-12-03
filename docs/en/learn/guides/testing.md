@@ -142,7 +142,7 @@ afterEach(() => {
 import '@testing-library/jest-dom'
 ```
 
-```ts title="jest.config.ts" nocheck
+```ts title="jest.config.ts"
 import type { JestConfigWithTsJest } from 'ts-jest'
 
 const config: JestConfigWithTsJest = {
@@ -227,7 +227,7 @@ afterEach(() => {
 > **Note**: without [globals configuration](https://vitest.dev/config/#globals) enabled, we need
 > to add `import { afterEach, vi } from 'vitest'` at the top.
 
-```ts title="global.d.ts" nocheck
+```ts title="global.d.ts"
 /// <reference types="vite/client" />
 /// <reference types="vitest/globals" />
 ```
@@ -244,7 +244,7 @@ vi.mock('zustand') // to make it work like Jest (auto-mocking)
 > **Note**: without [globals configuration](https://vitest.dev/config/#globals) enabled, we need
 > to add `import { vi } from 'vitest'` at the top.
 
-```ts title="vitest.config.ts" nocheck
+```ts title="vitest.config.ts"
 import { defineConfig, mergeConfig } from 'vitest/config'
 import viteConfig from './vite.config'
 

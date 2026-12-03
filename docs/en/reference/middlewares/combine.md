@@ -32,7 +32,7 @@ const nextStateCreatorFn = combine(initialState, additionalStateCreatorFn)
 
 ### Signature
 
-```ts nocheck
+```ts
 combine<T extends object, U extends object>(initialState: T, additionalStateCreatorFn: StateCreator<T, [], [], U>): StateCreator<Omit<T, keyof U> & U, [], []>
 ```
 
@@ -107,7 +107,7 @@ so `get()` doesn't know about the actions you are returning. At runtime `get()` 
 state, so this is a type-only problem (see the
 [TypeScript guide](../../learn/guides/advanced-typescript.md#basic-usage) for the details):
 
-```ts nocheck
+```ts
 combine({ count: 0 }, (set, get) => ({
   increment: () => set((state) => ({ count: state.count + 1 })),
   incrementTwice: () => {
@@ -148,7 +148,7 @@ If your actions depend on each other a lot, write the store type yourself and us
 `combine` infers the state type from the initial state value, so `{ user: null }` gives `user` the
 type `null`, and you can never set it to anything else:
 
-```ts nocheck
+```ts
 combine({ user: null }, (set) => ({
   setUser: (user: User) => set({ user }), // Error: Type 'User' is not assignable to type 'null'
 }))

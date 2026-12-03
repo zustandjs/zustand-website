@@ -6,7 +6,7 @@ nav: 14
 
 We recommend using selectors when using either the properties or actions from the store. You can access values from the store like so:
 
-```ts nocheck
+```ts
 const bears = useBearStore((state) => state.bears)
 ```
 
@@ -61,7 +61,7 @@ export const useBearStore = createSelectors(useBearStoreBase)
 
 Now the selectors are auto generated and you can access them directly:
 
-```ts nocheck
+```ts
 // get the property
 const bears = useBearStore.use.bears()
 
@@ -120,7 +120,7 @@ export const useBearStore = createSelectors(store)
 
 Now the selectors are auto generated and you can access them directly:
 
-```ts nocheck
+```ts
 // get the property
 const bears = useBearStore.use.bears()
 

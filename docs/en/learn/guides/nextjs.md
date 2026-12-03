@@ -172,7 +172,7 @@ export const HomePage = () => {
 }
 ```
 
-```tsx title="src/pages/_app.tsx" nocheck
+```tsx title="src/pages/_app.tsx"
 import type { AppProps } from 'next/app'
 
 import { CounterStoreProvider } from '@/providers/counter-store-provider'
@@ -236,7 +236,7 @@ export const HomePage = () => {
 }
 ```
 
-```tsx title="src/app/layout.tsx" nocheck
+```tsx title="src/app/layout.tsx"
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'

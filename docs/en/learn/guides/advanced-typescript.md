@@ -201,7 +201,7 @@ const useBearStore = create<BearState>()(
 
 Just make sure you are using them immediately inside `create` so as to make the contextual inference work. Doing something even remotely fancy like the following `myMiddlewares` would require more advanced types.
 
-```ts nocheck
+```ts
 import { create } from 'zustand'
 import { devtools, persist } from 'zustand/middleware'
 
@@ -226,7 +226,7 @@ Also, we recommend using `devtools` middleware as last as possible. For example,
 
 Imagine you had to write this hypothetical middleware.
 
-```ts nocheck
+```ts
 import { create } from 'zustand'
 
 const foo = (f, bar) => (set, get, store) => {
@@ -248,7 +248,7 @@ If you are eager to know what the answer is to this particular problem then you 
 
 If the value of the `replace` flag is not known at compile time and is determined dynamically, you might face issues. To handle this, you can use a workaround by annotating the `replace` parameter with the parameters of the `setState` function:
 
-```ts nocheck
+```ts
 const replaceFlag = Math.random() > 0.5
 const args = [{ bears: 5 }, replaceFlag] as Parameters<typeof useBearStore.setState>
 useBearStore.setState(...args)

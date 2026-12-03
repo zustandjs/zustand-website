@@ -39,7 +39,7 @@ const useSomeStore = create<CollectionsState>()((set) => ({
 
 ### Reading a Map
 
-```ts nocheck
+```ts
 const foo = useSomeStore((state) => state.foo)
 ```
 
@@ -47,7 +47,7 @@ const foo = useSomeStore((state) => state.foo)
 
 Always create a new Map instance:
 
-```ts nocheck
+```ts
 // Update single entry
 set((state) => ({
   foo: new Map(state.foo).set(key, value),
@@ -76,7 +76,7 @@ set({ foo: new Map() })
 
 ### Reading a Set
 
-```ts nocheck
+```ts
 const bar = useSomeStore((state) => state.bar)
 ```
 
@@ -84,7 +84,7 @@ const bar = useSomeStore((state) => state.bar)
 
 Always create a new Set instance:
 
-```ts nocheck
+```ts
 // Add item
 set((state) => ({
   bar: new Set(state.bar).add(item),
@@ -112,7 +112,7 @@ set({ bar: new Set() })
 
 Zustand detects changes by comparing references. Mutating a Map or Set doesn't change its reference:
 
-```ts nocheck
+```ts
 // ❌ Wrong - same reference, no re-render
 set((state) => {
   state.foo.set(key, value)
@@ -129,7 +129,7 @@ set((state) => ({
 
 Provide type hints when initializing empty Maps and Sets:
 
-```ts nocheck
+```ts
 {
   ids: new Set([] as string[]),
   users: new Map([] as [string, User][])

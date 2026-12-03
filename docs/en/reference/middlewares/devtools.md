@@ -34,13 +34,13 @@ const nextStateCreatorFn = devtools(stateCreatorFn, devtoolsOptions)
 
 ### Signature
 
-```ts nocheck
+```ts
 devtools<T>(stateCreatorFn: StateCreator<T, [], []>, devtoolsOptions?: DevtoolsOptions): StateCreator<T, [['zustand/devtools', never]], []>
 ```
 
 ### Mutator
 
-```ts nocheck
+```ts
 ;['zustand/devtools', never]
 ```
 
@@ -173,7 +173,7 @@ const useStore = create<Store>()(
 
 You can also use a single regex string:
 
-```ts nocheck
+```ts
 const useStore = create<Store>()(
   devtools(
     (set) => ({

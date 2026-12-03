@@ -104,7 +104,7 @@ const countReducer = (state: State, action: Action) => {
 const countStore = createStore(countReducer)
 ```
 
-```ts nocheck
+```ts
 import { createSlice, configureStore } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 
@@ -196,7 +196,7 @@ const Component = () => {
 }
 ```
 
-```ts nocheck
+```ts
 import { useSelector, useDispatch } from 'react-redux'
 import type { TypedUseSelectorHook } from 'react-redux'
 import { createSlice, configureStore } from '@reduxjs/toolkit'
@@ -333,7 +333,7 @@ const useCountStore = create<State & Actions>((set) => ({
 
 **Jotai**
 
-```ts nocheck
+```ts
 import { atom } from 'jotai'
 
 const countAtom = atom<number>(0)
@@ -372,7 +372,7 @@ const Component = () => {
 
 **Jotai**
 
-```ts nocheck
+```ts
 import { atom, useAtom } from 'jotai'
 
 const countAtom = atom<number>(0)

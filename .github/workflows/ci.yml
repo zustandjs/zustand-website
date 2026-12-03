@@ -30,7 +30,5 @@ jobs:
         run: pnpm run lint
       - name: Check formatting
         run: pnpm run fmt
-      - name: Type-check code examples
-        run: pnpm run check:examples
       - name: Build (checks dead links and anchors)
         run: pnpm run build

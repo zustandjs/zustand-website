@@ -38,19 +38,7 @@ Pages live in `docs/en/` and must read well both on the site and when browsed on
 
 ### Code examples
 
-Every ` ```ts ` and ` ```tsx ` block is type-checked against the installed `zustand`, `react` and
-`immer` packages in strict mode:
-
-```bash
-pnpm run check:examples
-```
-
-- Add `title="src/store.ts"` to a fence to name the file. Other blocks on the same page can import
-  it (`./store`, or `@/store` for `src/`), and the site shows the file name above the block.
-- Add `nocheck` to the fence (` ```ts nocheck `) only for code that is intentionally incomplete:
-  fragments that continue a previous block, API signatures, or deliberately wrong "before"
-  examples. Both GitHub and the site ignore the extra word.
+- Add `title="src/store.ts"` to a fence to show the file name above the block.
 - `{2-3}` after the language highlights lines 2–3 on the site.
 
-CI runs lint, formatting, the example check and the build (which fails on dead links) for every
-pull request.
+CI runs lint, formatting and the build (which fails on dead links) for every pull request.

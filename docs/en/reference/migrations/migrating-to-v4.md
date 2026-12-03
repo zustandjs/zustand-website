@@ -23,7 +23,7 @@ of the test files in the Zustand repository from v3 to v4.
 
 **Applicable imports**
 
-```ts nocheck
+```ts
 import create from 'zustand'
 import create from 'zustand/vanilla'
 ```
@@ -58,7 +58,7 @@ Else, replace `create<T, ...>(...)` with `create<T>()(...)`.
 
 **Applicable imports**
 
-```ts nocheck
+```ts
 import type { StateCreator } from 'zustand'
 import type { StateCreator } from 'zustand/vanilla'
 ```
@@ -96,7 +96,7 @@ sections of the TypeScript guide.
 
 **Applicable imports**
 
-```ts nocheck
+```ts
 import type { PartialState } from 'zustand'
 import type { PartialState } from 'zustand/vanilla'
 ```
@@ -140,7 +140,7 @@ Instead, we're relying on the users to turn on `exactOptionalPropertyTypes`.
 
 **Applicable imports**
 
-```ts nocheck
+```ts
 import { useStore } from 'zustand'
 import { useStore } from 'zustand/react'
 ```
@@ -178,7 +178,7 @@ or pass the **store** type instead of the **state** type as the first parameter.
 
 **Applicable imports**
 
-```ts nocheck
+```ts
 import type { UseBoundStore } from 'zustand'
 import type { UseBoundStore } from 'zustand/react'
 ```
@@ -215,7 +215,7 @@ and `UseBoundStore<T, S>` with `UseBoundStore<S>`.
 
 **Applicable imports**
 
-```ts nocheck
+```ts
 import type { UseContextStore } from 'zustand/context'
 ```
 
@@ -233,7 +233,7 @@ Use `typeof MyContext.useStore` instead.
 
 **Applicable imports**
 
-```ts nocheck
+```ts
 import createContext from 'zustand/context'
 ```
 

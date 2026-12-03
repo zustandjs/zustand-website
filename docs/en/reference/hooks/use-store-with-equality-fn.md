@@ -34,7 +34,7 @@ const someState = useStoreWithEqualityFn(store, selectorFn, equalityFn)
 
 ### Signature
 
-```ts nocheck
+```ts
 useStoreWithEqualityFn<T, U = T>(store: StoreApi<T>, selectorFn: (state: T) => U, equalityFn?: (a: U, b: U) => boolean): U
 ```
 
@@ -81,7 +81,7 @@ const positionStore = createStore<PositionStore>()((set) => ({
 Next, we'll create a `MovingDot` component that renders a div representing the dot. This component
 will use the store to track and update the dot's position.
 
-```tsx nocheck
+```tsx
 function MovingDot() {
   const position = useStoreWithEqualityFn(positionStore, (state) => state.position, shallow)
   const setPosition = useStoreWithEqualityFn(positionStore, (state) => state.setPosition, shallow)
@@ -119,7 +119,7 @@ function MovingDot() {
 
 Finally, we'll render the `MovingDot` component in our `App` component.
 
-```tsx nocheck
+```tsx
 export default function App() {
   return <MovingDot />
 }
@@ -213,7 +213,7 @@ const createCounterStore = () => {
 Next, we'll create a factory function that manages the creation and retrieval of counter stores.
 This allows each tab to have its own independent counter.
 
-```ts nocheck
+```ts
 const defaultCounterStores = new Map<string, ReturnType<typeof createCounterStore>>()
 
 const createCounterStoreFactory = (counterStores: typeof defaultCounterStores) => {
@@ -231,7 +231,7 @@ const getOrCreateCounterStoreByKey = createCounterStoreFactory(defaultCounterSto
 Now, let's build the Tabs component, where users can switch between tabs and increment each tab's
 counter.
 
-```tsx nocheck
+```tsx
 function Tabs() {
   const [currentTabIndex, setCurrentTabIndex] = useState(0)
   const counterState = useStoreWithEqualityFn(
@@ -299,7 +299,7 @@ function Tabs() {
 Finally, we'll create the `App` component, which renders the tabs and their respective counters.
 The counter state is managed independently for each tab.
 
-```tsx nocheck
+```tsx
 export default function App() {
   return <Tabs />
 }
@@ -438,7 +438,7 @@ const createPositionStore = () => {
 Next, we'll create a context and a provider component to pass down the store through the React
 component tree. This allows each `MovingDot` component to have its own independent state.
 
-```tsx nocheck
+```tsx
 const PositionStoreContext = createContext<ReturnType<typeof createPositionStore> | null>(null)
 
 function PositionStoreProvider({ children }: { children: ReactNode }) {
@@ -450,7 +450,7 @@ function PositionStoreProvider({ children }: { children: ReactNode }) {
 To simplify accessing the store, we'll create a React custom hook, `usePositionStore`. This hook
 will read the store from the context and allow us to select specific parts of the state.
 
-```ts nocheck
+```ts
 function usePositionStore<U>(selector: (state: PositionStore) => U) {
   const store = useContext(PositionStoreContext)
 
@@ -465,7 +465,7 @@ function usePositionStore<U>(selector: (state: PositionStore) => U) {
 Now, let's create the `MovingDot` component, which will render a dot that follows the mouse cursor
 within its container.
 
-```tsx nocheck
+```tsx
 function MovingDot({ color }: { color: string }) {
   const position = usePositionStore((state) => state.position)
   const setPosition = usePositionStore((state) => state.setPosition)
@@ -507,7 +507,7 @@ function MovingDot({ color }: { color: string }) {
 Finally, we'll bring everything together in the `App` component, where we render two `MovingDot`
 components, each with its own independent state.
 
-```tsx nocheck
+```tsx
 export default function App() {
   return (
     <div style={{ display: 'flex' }}>
@@ -642,7 +642,7 @@ const createCounterStore = () => {
 Next, we'll create a factory function that manages the creation and retrieval of counter stores.
 This allows each tab to have its own independent counter.
 
-```ts nocheck
+```ts
 const createCounterStoreFactory = (
   counterStores: Map<string, ReturnType<typeof createCounterStore>>,
 ) => {
@@ -658,7 +658,7 @@ const createCounterStoreFactory = (
 Next, we need a way to manage and access these stores throughout our app. We'll use React's context
 for this.
 
-```tsx nocheck
+```tsx
 const CounterStoresContext = createContext<Map<
   string,
   ReturnType<typeof createCounterStore>
@@ -674,7 +674,7 @@ const CounterStoresProvider = ({ children }: { children: ReactNode }) => {
 Now, we'll create a custom hook, `useCounterStore`, that lets us access the correct store for a
 given tab.
 
-```tsx nocheck
+```tsx
 const useCounterStore = <U,>(key: string, selector: (state: CounterStore) => U) => {
   const stores = useContext(CounterStoresContext)
 
@@ -694,7 +694,7 @@ const useCounterStore = <U,>(key: string, selector: (state: CounterStore) => U) 
 Now, let's build the Tabs component, where users can switch between tabs and increment each tab's
 counter.
 
-```tsx nocheck
+```tsx
 function Tabs() {
   const [currentTabIndex, setCurrentTabIndex] = useState(0)
   const counterState = useCounterStore(`tab-${currentTabIndex}`, (state) => state)
@@ -758,7 +758,7 @@ function Tabs() {
 Finally, we'll create the `App` component, which renders the tabs and their respective counters.
 The counter state is managed independently for each tab.
 
-```tsx nocheck
+```tsx
 export default function App() {
   return (
     <CounterStoresProvider>
@@ -928,7 +928,7 @@ result is compared with the previous one using `Object.is`. After **any** state 
 builds a new object, the comparison fails, and the component re-renders, even when the values it
 uses are the same.
 
-```tsx nocheck
+```tsx
 // Re-renders whenever anything in the store changes
 const { x, y } = useStoreWithEqualityFn(positionStore, (state) => ({
   x: state.position.x,

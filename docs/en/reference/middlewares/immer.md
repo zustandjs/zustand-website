@@ -35,13 +35,13 @@ This page is the API reference for `immer`. For installation and more examples, 
 
 ### Signature
 
-```ts nocheck
+```ts
 immer<T>(stateCreatorFn: StateCreator<T, [], []>): StateCreator<T, [['zustand/immer', never]], []>
 ```
 
 ### Mutator
 
-```ts nocheck
+```ts
 ;['zustand/immer', never]
 ```
 
@@ -61,7 +61,7 @@ immer<T>(stateCreatorFn: StateCreator<T, [], []>): StateCreator<T, [['zustand/im
 [draft](https://immerjs.github.io/immer/produce) of the state. Mutate the draft and don't return
 anything; Immer produces the next immutable state from your changes:
 
-```ts nocheck
+```ts
 set(nextStateOrUpdater: T | Partial<T> | ((state: Draft<T>) => void), shouldReplace?: false)
 set(nextStateOrUpdater: T | ((state: Draft<T>) => void), shouldReplace: true)
 ```
@@ -254,7 +254,7 @@ An arrow function without braces returns the value of its expression. Here, the 
 changes the draft (`state.count++`) and returns a number. TypeScript doesn't catch this, because a
 function that returns a value is assignable to one that returns `void`:
 
-```ts nocheck
+```ts
 // Wrong: Returns the result of `state.count++`
 set((state) => state.count++)
 ```
@@ -364,7 +364,7 @@ You may also see "Cannot assign to read only property". Immer freezes the state 
 after the first update through `set`, the objects in your state are read-only. Mutating them
 directly, for example through `get()` or `getState()`, throws:
 
-```ts nocheck
+```ts
 // Wrong: Mutates the frozen state outside of `set`
 get().todos.push(todo)
 ```

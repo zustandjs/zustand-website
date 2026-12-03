@@ -165,7 +165,7 @@ This change ensures that `store.setState({}, true)` (which results in an invalid
 
 **Examples:**
 
-```ts nocheck
+```ts
 // Partial state update (valid)
 store.setState({ key: 'value' })
 

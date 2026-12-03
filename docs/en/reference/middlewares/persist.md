@@ -38,7 +38,7 @@ engine, React Native, IndexedDB, Next.js, syncing tabs), see
 
 ### Signature
 
-```ts nocheck
+```ts
 persist<T, U = T>(stateCreatorFn: StateCreator<T, [], []>, persistOptions: PersistOptions<T, U>): StateCreator<T, [['zustand/persist', U]], []>
 ```
 
@@ -47,7 +47,7 @@ persist<T, U = T>(stateCreatorFn: StateCreator<T, [], []>, persistOptions: Persi
 
 ### Mutator
 
-```ts nocheck
+```ts
 ;['zustand/persist', U]
 ```
 
@@ -243,7 +243,7 @@ useful in server-rendered apps, where you want to hydrate only after the first c
 A store created with `persist` has a `persist` property. You can use it from inside or outside of
 a React component (for example `useBoundStore.persist.rehydrate()`).
 
-```ts nocheck
+```ts
 store.persist: {
   setOptions: (options: Partial<PersistOptions<S, PersistedState>>) => void
   clearStorage: () => void
@@ -315,7 +315,7 @@ const storage = createJSONStorage<DateState>(() => sessionStorage, {
 
 All of these types can be imported from `zustand/middleware`.
 
-```ts nocheck
+```ts
 // An engine that stores strings, such as localStorage or AsyncStorage
 interface StateStorage<R = unknown> {
   getItem: (name: string) => string | null | PromiseLike<string | null>
@@ -377,7 +377,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts nocheck
+```ts
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -392,7 +392,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts nocheck
+```ts
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -505,7 +505,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts nocheck
+```ts
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -520,7 +520,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts nocheck
+```ts
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.context.position.x}px, ${state.context.position.y}px)`
 }
@@ -646,7 +646,7 @@ To use the URL search parameters as storage, we define a `searchParamsStorage` o
 These methods map to our custom functions that
 manipulate search parameters.
 
-```ts nocheck
+```ts
 import type { StateStorage } from 'zustand/middleware'
 
 const searchParamsStorage: StateStorage = {
@@ -660,7 +660,7 @@ Now, we initialize the vanilla store using the `persist` middleware, specifying 
 our custom storage. Instead of the default `localStorage` or `sessionStorage`, we'll persist the
 position data in the URL search parameters.
 
-```ts nocheck
+```ts
 import { createStore } from 'zustand/vanilla'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
@@ -688,7 +688,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts nocheck
+```ts
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -703,7 +703,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts nocheck
+```ts
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -831,7 +831,7 @@ Next, we use `persist` middleware to handle state persistence. We also add a mig
 handle changes between versions. In this example, we `migrate` the state from `version` 0 (where
 `x` and `y` are separate) to `version` 1, where they are combined into a `position` object.
 
-```ts nocheck
+```ts
 migrate: (persisted: any, version) => {
   if (version === 0) {
     persisted.position = { x: persisted.x, y: persisted.y }
@@ -845,7 +845,7 @@ migrate: (persisted: any, version) => {
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts nocheck
+```ts
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -860,7 +860,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts nocheck
+```ts
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -1001,7 +1001,7 @@ const positionStore = createStore<PositionStore>()(
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts nocheck
+```ts
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -1016,7 +1016,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts nocheck
+```ts
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }
@@ -1136,7 +1136,7 @@ const positionStore = createStore<PositionStore>()(
 Since we skipped hydration in the initial setup, we will manually rehydrate the state. Here, we're
 using `setTimeout` to simulate a delayed rehydration.
 
-```ts nocheck
+```ts
 setTimeout(() => {
   positionStore.persist.rehydrate()
 }, 2000)
@@ -1144,7 +1144,7 @@ setTimeout(() => {
 
 Next, we'll track the mouse movements inside a div and update the store with the new position.
 
-```ts nocheck
+```ts
 const $dotContainer = document.getElementById('dot-container') as HTMLDivElement
 const $dot = document.getElementById('dot') as HTMLDivElement
 
@@ -1159,7 +1159,7 @@ $dotContainer.addEventListener('pointermove', (event) => {
 We want to reflect the position updates on the screen by moving a div element
 (representing the dot) to the new coordinates.
 
-```ts nocheck
+```ts
 const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
   $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
 }

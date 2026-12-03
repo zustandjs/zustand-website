@@ -22,7 +22,7 @@ const memoizedSelector = useShallow(selector)
 
 ### Signature
 
-```ts nocheck
+```ts
 useShallow<T, U = T>(selectorFn: (state: T) => U): (state: T) => U
 ```
 
@@ -64,7 +64,7 @@ const useBearFamilyMealsStore = create<BearFamilyMealsStore>()(() => ({
 Next, we'll create a `BearNames` component that retrieves the keys of our state (the bear family
 members) and displays them.
 
-```tsx nocheck
+```tsx
 function BearNames() {
   const names = useBearFamilyMealsStore((state) => Object.keys(state))
 
@@ -75,7 +75,7 @@ function BearNames() {
 Next, we will create an `UpdateBabyBearMeal` component that periodically updates baby bear's meal
 choice.
 
-```tsx nocheck
+```tsx
 const meals = [
   'A tiny, little, wee bowl',
   'A small, petite, tiny pot',
@@ -108,7 +108,7 @@ function UpdateBabyBearMeal() {
 
 Finally, we combine both components in the `App` component to see them in action.
 
-```tsx nocheck
+```tsx
 export default function App() {
   return (
     <>
@@ -188,7 +188,7 @@ triggers a "Maximum update depth exceeded" error (see [Troubleshooting](#trouble
 To fix this, we use `useShallow` to make sure the component only re-renders when the actual keys of
 the state change:
 
-```tsx nocheck
+```tsx
 function BearNames() {
   const names = useBearFamilyMealsStore(useShallow((state) => Object.keys(state)))
 

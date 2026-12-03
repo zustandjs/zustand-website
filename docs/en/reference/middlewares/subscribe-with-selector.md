@@ -27,13 +27,13 @@ const nextStateCreatorFn = subscribeWithSelector(stateCreatorFn)
 
 ### Signature
 
-```ts nocheck
+```ts
 subscribeWithSelector<T>(stateCreatorFn: StateCreator<T, [], []>): StateCreator<T, [['zustand/subscribeWithSelector', never]], []>
 ```
 
 ### Mutator
 
-```ts nocheck
+```ts
 ;['zustand/subscribeWithSelector', never]
 ```
 

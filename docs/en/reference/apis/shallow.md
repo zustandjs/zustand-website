@@ -31,7 +31,7 @@ const equal = shallow(a, b)
 
 ### Signature
 
-```ts nocheck
+```ts
 shallow<T>(a: T, b: T): boolean
 ```
 
@@ -243,7 +243,7 @@ objects.
 The `shallow` function checks whether the two objects have the same prototype. If their prototypes
 are referentially different, shallow will return `false`. This comparison is done using:
 
-```ts nocheck
+```ts
 Object.getPrototypeOf(a) === Object.getPrototypeOf(b)
 ```
 
