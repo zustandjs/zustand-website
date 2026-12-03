@@ -1,5 +1,6 @@
 ---
 title: createContext from zustand/context
+description: How to use the deprecated createContext from zustand/context in v3 and migrate away from it
 nav: 39
 ---
 
@@ -26,49 +27,50 @@ const Component = () => {
   const state = useStore()
   const slice = useStore(selector)
   ...
+}
 ```
 
-## createContext usage in real components
+## `createContext` usage in real components
 
 ```jsx
-import create from "zustand";
-import createContext from "zustand/context";
+import create from 'zustand'
+import createContext from 'zustand/context'
 
-// Best practice: You can move the below createContext() and createStore to a separate file(store.js) and import the Provider, useStore here/wherever you need.
+// Best practice: You can move the below createContext() and createStore to a separate file (store.js) and import the Provider, useStore here/wherever you need.
 
-const { Provider, useStore } = createContext();
+const { Provider, useStore } = createContext()
 
 const createStore = () =>
   create((set) => ({
     bears: 0,
     increasePopulation: () => set((state) => ({ bears: state.bears + 1 })),
-    removeAllBears: () => set({ bears: 0 })
-  }));
+    removeAllBears: () => set({ bears: 0 }),
+  }))
 
 const Button = () => {
+  // createStore - This will create a store each time the Button component is used, instead of using one store for all components
   return (
-      {/** store() - This will create a store for each time using the Button component instead of using one store for all components **/}
     <Provider createStore={createStore}>
       <ButtonChild />
     </Provider>
-  );
-};
+  )
+}
 
 const ButtonChild = () => {
-  const state = useStore();
+  const state = useStore()
   return (
     <div>
       {state.bears}
       <button
         onClick={() => {
-          state.increasePopulation();
+          state.increasePopulation()
         }}
       >
         +
       </button>
     </div>
-  );
-};
+  )
+}
 
 export default function App() {
   return (
@@ -76,13 +78,13 @@ export default function App() {
       <Button />
       <Button />
     </div>
-  );
+  )
 }
 ```
 
-## createContext usage with initialization from props
+## `createContext` usage with initialization from props
 
-```tsx
+```jsx
 import create from 'zustand'
 import createContext from 'zustand/context'
 
@@ -108,7 +110,7 @@ export default function App({ initialBears }) {
 
 Discussion: https://github.com/pmndrs/zustand/discussions/1276
 
-Here's the new context usage with v4 API.
+Here's the new context usage with the v4 API.
 
 ```jsx
 import { createContext, useContext, useRef } from 'react'
@@ -117,7 +119,7 @@ import { createStore, useStore } from 'zustand'
 const StoreContext = createContext(null)
 
 const StoreProvider = ({ children }) => {
-  const storeRef = useRef()
+  const storeRef = useRef(null)
   if (storeRef.current === null) {
     storeRef.current = createStore((set) => ({
       // ...

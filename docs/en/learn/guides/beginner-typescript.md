@@ -1,27 +1,28 @@
 ---
-title: Beginner TypeScript Guide
+title: Beginner TypeScript guide
+description: How to create, use, and compose type-safe Zustand stores with TypeScript
 nav: 12
 ---
 
 Zustand is a lightweight state manager, particularly used with React. Zustand avoids reducers, context, and boilerplate.
-Paired with TypeScript, you get a strongly typed store-state, actions, and selectors-with autocomplete and compile-time safety.
+Paired with TypeScript, you get a strongly typed store - state, actions, and selectors - with autocomplete and compile-time safety.
 
-In this basic guide we’ll cover:
+In this basic guide we'll cover:
 
 - Creating a typed store (state + actions)
 - Using the store in React components with type safety
 - Resetting the store safely with types
-- Extracting and reusing Store type (for props, tests, and utilities)
+- Extracting and reusing the store type (for props, tests, and utilities)
 - Composing multiple selectors and building derived state (with type inference and without extra re-renders)
-- Middlewares with TypeScript support (`combine`, `devtools`, `persist`)
+- Middleware with TypeScript support (`combine`, `devtools`, `persist`)
 - Async actions with typed API responses
 - Working with `createWithEqualityFn` (enhanced `create` store function)
 - Structuring and coordinating multiple stores
 
-### Creating a Store with State & Actions
+## Creating a Store with State & Actions
 
-Here we describe state and actions using an Typescript interface. The `<BearState>` generic forces the store to match this shape.
-This means if you forget a field or use the wrong type, TypeScript will complain. Unlike plain JS, this guarantees type-safe state management.
+Here we describe state and actions using a TypeScript interface. The `<BearState>` generic forces the store to match this shape.
+This means if you forget a field or use the wrong type, TypeScript will complain. Unlike plain JavaScript, this guarantees type-safe state management.
 The `create` function uses the curried form, which results in a store of type `UseBoundStore<StoreApi<BearState>>`.
 
 ```ts
@@ -43,10 +44,10 @@ export const useBearStore = create<BearState>()((set) => ({
 }))
 ```
 
-### Using the Store in Components
+## Using the Store in Components
 
 Inside components, you can read state and call actions. Selectors `(s) => s.bears` subscribe to only what you need.
-This reduces re-renders and improves performance. JS can do this too, but with TS your IDE autocompletes state fields.
+This reduces re-renders and improves performance. JavaScript can do this too, but with TypeScript your IDE autocompletes state fields.
 
 ```tsx
 import { useBearStore } from './store'
@@ -58,10 +59,10 @@ function BearCounter() {
 }
 ```
 
-### Resetting the Store
+## Resetting the Store
 
-Resetting is useful after logout or “clear session”. We use `typeof initialState` to avoid repeating property types.
-TypeScript updates automatically if `initialState` changes. This is safer and cleaner compared to JS.
+Resetting is useful after logout or "clear session". We use `typeof initialState` to avoid repeating property types.
+TypeScript updates automatically if `initialState` changes. This is safer and cleaner compared to JavaScript.
 
 ```tsx
 import { create } from 'zustand'
@@ -93,10 +94,10 @@ function ResetZoo() {
 }
 ```
 
-### Extracting Types
+## Extracting Types
 
 Zustand provides a built-in helper called `ExtractState`. This is useful for tests, utility functions, or component props.
-It returns the full type of your store’s state and actions without having to manually redefine them. Extracting the Store type:
+It returns the full type of your store's state and actions without having to manually redefine them. Extracting the Store type:
 
 ```ts
 // store.ts
@@ -115,8 +116,8 @@ export type BearState = ExtractState<typeof useBearStore>
 Using extracted type in tests:
 
 ```ts
-// test.cy.ts
-import { BearState } from './store.ts'
+// store.test.ts
+import { useBearStore, type BearState } from './store'
 
 test('should reset store', () => {
   const snapshot: BearState = useBearStore.getState()
@@ -128,7 +129,7 @@ and in utility function:
 
 ```ts
 // util.ts
-import { BearState } from './store.ts'
+import { useBearStore, type BearState } from './store'
 
 function logBearState(state: BearState) {
   console.log(`We have ${state.bears} bears eating ${state.food}`)
@@ -137,14 +138,14 @@ function logBearState(state: BearState) {
 logBearState(useBearStore.getState())
 ```
 
-### Selectors
+## Selectors
 
-#### Multiple Selectors
+### Multiple Selectors
 
 Sometimes you need more than one property. Returning an object from the selector lets you access multiple fields at once.
 However, directly destructuring properties from that object can cause unnecessary re-renders.
-To avoid this, it’s recommended to wrap the selector with `useShallow`, which prevents re-renders when the selected values remain shallowly equal.
-This is more efficient than subscribing to the whole store. TypeScript ensures you can’t accidentally misspell `bears` or `food`.
+To avoid this, it's recommended to wrap the selector with `useShallow`, which prevents re-renders when the selected values remain shallowly equal.
+This is more efficient than subscribing to the whole store. TypeScript ensures you can't accidentally misspell `bears` or `food`.
 See the [API documentation](../../reference/hooks/use-shallow.md) for more details on `useShallow`.
 
 ```tsx
@@ -162,7 +163,7 @@ const useBearStore = create<BearState>()(() => ({
   food: 10,
 }))
 
-// In components, you can use both stores safely
+// Select multiple fields with shallow comparison
 function MultipleSelectors() {
   const { bears, food } = useBearStore(
     useShallow((state) => ({ bears: state.bears, food: state.food })),
@@ -176,7 +177,7 @@ function MultipleSelectors() {
 }
 ```
 
-#### Derived State with Selectors
+### Derived State with Selectors
 
 Not all values need to be stored directly - some can be computed from existing state. You can derive values using selectors.
 This avoids duplication and keeps the store minimal. TypeScript ensures `bears` is a number, so math is safe.
@@ -195,43 +196,38 @@ const useBearStore = create<BearState>()(() => ({
 }))
 
 function TotalFood() {
-  // Derived value: required amount food for all bears
+  // Derived value: required amount of food for all bears
   const totalFood = useBearStore((s) => s.bears * s.foodPerBear) // don't need to have extra property `{ totalFood: 6 }` in your Store
 
-  return <div>We need ${totalFood} jars of honey</div>
+  return <div>We need {totalFood} jars of honey</div>
 }
 ```
 
-### Middlewares
+## Middleware
 
-#### `combine` middleware
+### `combine` middleware
 
 This middleware separates initial state and actions, making the code cleaner.
-TS automatically infers types from the state and actions, no interface needed.
-This is different from JS, where type safety is missing. It’s a very popular style in TypeScript projects.
+TypeScript automatically infers types from the state and actions, no interface needed.
+This is different from JavaScript, where type safety is missing. It's a very popular style in TypeScript projects.
 See the [API documentation](../../reference/middlewares/combine.md) for more details.
 
 ```ts
 import { create } from 'zustand'
 import { combine } from 'zustand/middleware'
 
-interface BearState {
-  bears: number
-  increase: () => void
-}
-
 // State + actions are separated
-export const useBearStore = create<BearState>()(
+export const useBearStore = create(
   combine({ bears: 0 }, (set) => ({
     increase: () => set((s) => ({ bears: s.bears + 1 })),
   })),
 )
 ```
 
-#### `devtools` middleware
+### `devtools` middleware
 
 This middleware connects Zustand to Redux DevTools. You can inspect changes, time-travel, and debug state.
-It’s extremely useful in development. TS ensures your actions and state remain type-checked even here.
+It's extremely useful in development. TypeScript ensures your actions and state remain type-checked even here.
 See the [API documentation](../../reference/middlewares/devtools.md) for more details.
 
 ```ts
@@ -251,10 +247,10 @@ export const useBearStore = create<BearState>()(
 )
 ```
 
-#### `persist` middleware
+### `persist` middleware
 
 This middleware keeps your store in `localStorage` (or another storage). This means your bears survive a page refresh.
-Great for apps where persistence matters. In TS, the state type stays consistent, so no runtime surprises.
+Great for apps where persistence matters. In TypeScript, the state type stays consistent, so no runtime surprises.
 See the [API documentation](../../reference/middlewares/persist.md) for more details.
 
 ```ts
@@ -277,10 +273,10 @@ export const useBearStore = create<BearState>()(
 )
 ```
 
-### Async Actions
+## Async Actions
 
 Actions can be async to fetch remote data. Here we fetch bears count and update state.
-TS enforces correct API response type (`BearData`). In JS you might misspell `count` - TS prevents that.
+TypeScript enforces correct API response type (`BearData`). In JavaScript you might misspell `count` - TypeScript prevents that.
 
 ```ts
 import { create } from 'zustand'
@@ -305,10 +301,10 @@ export const useBearStore = create<BearState>()((set) => ({
 }))
 ```
 
-### `createWithEqualityFn`
+## `createWithEqualityFn`
 
 Variant of `create` with equality built-in. Useful if you always want custom equality checks.
-Not common, but shows Zustand’s flexibility. TS still keeps full type inference.
+Not common, but shows Zustand's flexibility. TypeScript still keeps full type inference.
 See the [API documentation](../../reference/apis/create-with-equality-fn.md) for more details.
 
 ```ts
@@ -321,13 +317,13 @@ const useBearStore = createWithEqualityFn(() => ({
 
 const bears = useBearStore((s) => s.bears, Object.is)
 // or
-const bears = useBearStore((s) => ({ bears: s.bears }), shallow)
+const bearsObject = useBearStore((s) => ({ bears: s.bears }), shallow)
 ```
 
-### Multiple Stores
+## Multiple Stores
 
-You can create more than one store for different domains. For example, `BearStore` manages bears and `FishStore` manages fish.
-This keeps state isolated and easier to maintain in larger apps. With TypeScript, each store has its own strict type - you can’t accidentally mix bears and fish.
+You can create more than one store for different domains. For example, `useBearStore` manages bears and `useFishStore` manages fish.
+This keeps state isolated and easier to maintain in larger apps. With TypeScript, each store has its own strict type - you can't accidentally mix bears and fish.
 
 ```tsx
 import { create } from 'zustand'
@@ -371,8 +367,8 @@ function Zoo() {
 }
 ```
 
-### Conclusion
+## Conclusion
 
 Zustand together with TypeScript provides a balance: you keep the simplicity of small, minimalistic stores, while gaining the safety of strong typing.
-You don’t need boilerplate or complex patterns - state and actions live side by side, fully typed, and ready to use.
+You don't need boilerplate or complex patterns - state and actions live side by side, fully typed, and ready to use.
 Start with a basic store to learn the pattern, then expand gradually: use `combine` for cleaner inference, `persist` for storage, and `devtools` for debugging.

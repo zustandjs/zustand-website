@@ -1,5 +1,6 @@
 ---
-title: Flux inspired practice
+title: Flux-inspired practice
+description: Recommended Flux- and Redux-inspired patterns for organizing Zustand stores and actions.
 nav: 19
 ---
 
@@ -15,7 +16,7 @@ so some terminology may not perfectly align to other libraries.
 
 ### Single store
 
-Your applications global state should be located in a single Zustand store.
+Your application's global state should be located in a single Zustand store.
 
 If you have a large application, Zustand supports [splitting the store into slices](./slices-pattern.md).
 
@@ -29,7 +30,7 @@ Always use `set` (or `setState`) to perform updates to your store.
 In Zustand, state can be updated without the use of dispatched actions and reducers found in other Flux libraries.
 These store actions can be added directly to the store as shown below.
 
-Optionally, by using `setState` they can be [located external to the store](./practice-with-no-store-actions.md)
+Optionally, by using `setState` they can be [located external to the store](./practice-with-no-store-actions.md).
 
 ```js
 const useBoundStore = create((set) => ({
@@ -45,7 +46,9 @@ const useBoundStore = create((set) => ({
 
 If you can't live without Redux-like reducers, you can define a `dispatch` function on the root level of the store:
 
-```typescript
+```js
+import { create } from 'zustand'
+
 const types = { increase: 'INCREASE', decrease: 'DECREASE' }
 
 const reducer = (state, { type, by = 1 }) => {
@@ -66,12 +69,13 @@ const dispatch = useGrumpyStore((state) => state.dispatch)
 dispatch({ type: types.increase, by: 2 })
 ```
 
-You could also use our redux-middleware. It wires up your main reducer, sets initial state, and adds a dispatch function to the state itself and the vanilla api.
+You could also use our `redux` middleware. It wires up your main reducer, sets initial state, and adds a dispatch function to the state itself and the vanilla API.
 
-```typescript
+```js
+import { create } from 'zustand'
 import { redux } from 'zustand/middleware'
 
 const useReduxStore = create(redux(reducer, initialState))
 ```
 
-Another way to update the store could be through functions wrapping the state functions. These could also handle side-effects of actions. For example, with HTTP-calls. To use Zustand in a non-reactive way, see [the readme](https://github.com/pmndrs/zustand#readingwriting-state-and-reacting-to-changes-outside-of-components).
+Another way to update the store could be through functions wrapping the state functions. These could also handle side effects of actions, for example, HTTP calls. To use Zustand in a non-reactive way, see [the readme](https://github.com/pmndrs/zustand#readingwriting-state-and-reacting-to-changes-outside-of-components).

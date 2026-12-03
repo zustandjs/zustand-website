@@ -20,7 +20,7 @@ const someStore = createStore(stateCreatorFn)
   - [Updating Arrays in State](#updating-arrays-in-state)
   - [Subscribing to state updates](#subscribing-to-state-updates)
 - [Troubleshooting](#troubleshooting)
-  - [I’ve updated the state, but the screen doesn’t update](#ive-updated-the-state-but-the-screen-doesnt-update)
+  - [I've updated the state, but the screen doesn't update](#ive-updated-the-state-but-the-screen-doesnt-update)
 
 ## Types
 
@@ -54,7 +54,7 @@ createStore<T>()(stateCreatorFn: StateCreator<T, [], []>): StoreApi<T>
 
 This example shows how you can support **updater functions** within **actions**.
 
-```tsx
+```ts
 import { createStore } from 'zustand/vanilla'
 
 type AgeStoreState = { age: number }
@@ -118,7 +118,7 @@ correctly, and avoid unexpected behaviors.
 
 > [!NOTE]
 > By default, `set` function performs a shallow merge. If you need to completely replace
-> the state with a new one, use the `replace` parameter set to `true`
+> the state with a new one, use the `replace` parameter set to `true`.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -284,8 +284,8 @@ const positionStore = createStore<PositionStore>()((set) => ({
 
 const $dot = document.getElementById('dot') as HTMLDivElement
 
-$dot.addEventListener('mouseenter', (event) => {
-  const parent = event.currentTarget.parentElement
+$dot.addEventListener('mouseenter', () => {
+  const parent = $dot.parentElement as HTMLDivElement
   const parentWidth = parent.clientWidth
   const parentHeight = parent.clientHeight
 
@@ -323,14 +323,14 @@ Here's the `html` code
 
 ## Troubleshooting
 
-### I’ve updated the state, but the screen doesn’t update
+### I've updated the state, but the screen doesn't update
 
 In the previous example, the `position` object is always created fresh from the current cursor
-position. But often, you will want to include existing data as a part of the new object you’re
+position. But often, you will want to include existing data as a part of the new object you're
 creating. For example, you may want to update only one field in a form, but keep the previous
 values for all other fields.
 
-These input fields don’t work because the `oninput` handlers mutate the state:
+These input fields don't work because the `oninput` handlers mutate the state:
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -409,29 +409,31 @@ Here's the `html` code
 For example, this line mutates the state from a past render:
 
 ```ts
-personStore.getState().firstName = (e.target as any).value
+personStore.getState().person.firstName = (event.target as any).value
 ```
 
-The reliable way to get the behavior you’re looking for is to create a new object and pass it to
+The reliable way to get the behavior you're looking for is to create a new object and pass it to
 `setPerson`. But here you want to also copy the existing data into it because only one of the
 fields has changed:
 
 ```ts
 personStore.getState().setPerson({
-  firstName: e.target.value, // New first name from the input
+  ...personStore.getState().person,
+  firstName: (event.target as any).value, // New first name from the input
 })
 ```
 
 > [!NOTE]
-> We don’t need to copy every property separately due to `set` function performing shallow merge by
-> default.
+> The `set` function only merges the top level of the state, so nested objects like `person` must be
+> copied with the spread syntax. Spreading copies every existing field, so you only need to list the
+> field that changed.
 
 Now the form works!
 
-Notice how you didn’t declare a separate state variable for each input field. For large forms,
+Notice how you didn't declare a separate state variable for each input field. For large forms,
 keeping all data grouped in an object is very convenient—as long as you update it correctly!
 
-```ts {32-34,38-40,44-46}
+```ts {28-31,35-38,42-45}
 import { createStore } from 'zustand/vanilla'
 
 type PersonStoreState = {

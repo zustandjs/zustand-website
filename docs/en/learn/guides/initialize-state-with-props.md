@@ -1,9 +1,10 @@
 ---
 title: Initialize state with props
+description: How to initialize a Zustand store with props using a vanilla store and React context
 nav: 17
 ---
 
-In cases where [dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) is needed, such as when a store should be initialized with props from a component, the recommended approach is to use a vanilla store with React.context.
+In cases where [dependency injection](https://en.wikipedia.org/wiki/Dependency_injection) is needed, such as when a store should be initialized with props from a component, the recommended approach is to use a vanilla store with React context.
 
 ## Store creator with `createStore`
 
@@ -27,7 +28,7 @@ const createBearStore = (initProps?: Partial<BearProps>) => {
   return createStore<BearState>()((set) => ({
     ...DEFAULT_PROPS,
     ...initProps,
-    addBear: () => set((state) => ({ bears: ++state.bears })),
+    addBear: () => set((state) => ({ bears: state.bears + 1 })),
   }))
 }
 ```
@@ -83,9 +84,9 @@ function BasicConsumer() {
 
 ```tsx
 // Provider wrapper
-import { useState } from 'react'
+import { useState, type PropsWithChildren } from 'react'
 
-type BearProviderProps = React.PropsWithChildren<BearProps>
+type BearProviderProps = PropsWithChildren<BearProps>
 
 function BearProvider({ children, ...props }: BearProviderProps) {
   const [store] = useState(() => createBearStore(props))
@@ -138,8 +139,8 @@ function CommonConsumer() {
     <>
       Order:
       <ul>
-        {bearMealsOrder.map((meal) => (
-          <li key={meal}>{meal}</li>
+        {bearMealsOrder.map((meal, index) => (
+          <li key={index}>{meal}</li>
         ))}
       </ul>
     </>
@@ -171,7 +172,7 @@ function useBearContext<T>(
 function App2() {
   return (
     <BearProvider bears={2}>
-      <HookConsumer />
+      <CommonConsumer />
     </BearProvider>
   )
 }

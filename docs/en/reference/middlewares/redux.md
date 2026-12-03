@@ -6,7 +6,7 @@ nav: 30
 
 # redux
 
-`redux` middleware lets you update a store through actions and reducers just like redux.
+`redux` middleware lets you update a store through actions and reducers just like Redux.
 
 ```js
 const nextStateCreatorFn = redux(reducerFn, initialState)
@@ -41,7 +41,7 @@ redux<T, A extends { type: string }>(reducerFn: (state: T, action: A) => T, init
 #### Parameters
 
 - `reducerFn`: It should be pure and should take the current state of your application and an action
-  object as arguments, and returns the new state resulting from applying the action.
+  object as arguments, and return the new state resulting from applying the action.
 - `initialState`: The value you want the state to be initially. It can be a value of any type,
   except a function.
 
@@ -140,7 +140,7 @@ render(personStore.getInitialState(), personStore.getInitialState())
 personStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <label style="display: block">

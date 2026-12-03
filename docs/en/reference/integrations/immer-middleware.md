@@ -1,5 +1,6 @@
 ---
 title: Immer middleware
+description: How to use the Immer middleware to write simpler immutable state updates in Zustand
 nav: 35
 ---
 
@@ -19,7 +20,7 @@ npm install immer
 
 ## Usage
 
-(Notice the extra parentheses after the type parameter as mentioned in the [Advanced Typescript Guide](../../learn/guides/advanced-typescript.md)).
+(Notice the extra parentheses after the type parameter as mentioned in the [Advanced TypeScript guide](../../learn/guides/advanced-typescript.md)).
 
 Updating simple states
 
@@ -105,7 +106,7 @@ export const useTodoStore = create<State & Actions>()(
 
 ## Gotchas
 
-In this section you will find some things
+In this section, you will find some things
 that you need to keep in mind when using Zustand with Immer.
 
 ### My subscriptions aren't being called

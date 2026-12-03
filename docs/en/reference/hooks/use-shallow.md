@@ -43,11 +43,11 @@ memoization.
 
 ### Writing a memoized selector
 
-First, we need to setup a store to hold the state for the bear family. In this store, we define
+First, we need to set up a store to hold the state for the bear family. In this store, we define
 three properties: `papaBear`, `mamaBear`, and `babyBear`, each representing a different member of
 the bear family and their respective oatmeal pot sizes.
 
-```tsx
+```ts
 import { create } from 'zustand'
 
 type BearFamilyMealsStore = {
@@ -72,7 +72,7 @@ function BearNames() {
 }
 ```
 
-Next, we will create a `UpdateBabyBearMeal` component that periodically updates baby bear's meal
+Next, we will create an `UpdateBabyBearMeal` component that periodically updates baby bear's meal
 choice.
 
 ```tsx
@@ -180,9 +180,10 @@ export default function App() {
 }
 ```
 
-Everything might look fine, but there’s a small problem: the `BearNames` component keeps
-re-rendering even if the names haven’t changed. This happens because the component re-renders
-whenever any part of the state changes, even if the specific part we care about (the list of names) hasn’t changed.
+Everything might look fine, but there's a problem: `Object.keys(state)` returns a new array every
+time the selector runs. Since the default equality check is `Object.is`, Zustand treats every result
+as a change, so the component re-renders even when the names are the same. In Zustand v5 this can
+even trigger a "Maximum update depth exceeded" error (see [Troubleshooting](#troubleshooting)).
 
 To fix this, we use `useShallow` to make sure the component only re-renders when the actual keys of
 the state change:

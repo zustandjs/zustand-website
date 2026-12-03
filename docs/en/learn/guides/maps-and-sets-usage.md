@@ -1,9 +1,8 @@
 ---
-title: Map and Set Usage
+title: Maps and sets usage
+description: Store Map and Set values in Zustand by creating new instances on every update so changes trigger re-renders.
 nav: 8
 ---
-
-# Map and Set in Zustand
 
 Map and Set are mutable data structures. To use them in Zustand, you must create new instances when updating.
 
@@ -11,7 +10,7 @@ Map and Set are mutable data structures. To use them in Zustand, you must create
 
 ### Reading a Map
 
-```typescript
+```ts
 const foo = useSomeStore((state) => state.foo)
 ```
 

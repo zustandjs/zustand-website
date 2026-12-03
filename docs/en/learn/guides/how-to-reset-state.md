@@ -1,11 +1,14 @@
 ---
 title: How to reset state
+description: Reset a Zustand store, or several stores at once, back to their initial state.
 nav: 20
 ---
 
 The following pattern can be used to reset the state to its initial value.
 
 ```ts
+import { create } from 'zustand'
+
 const useSomeStore = create<State & Actions>()((set, get, store) => ({
   // your code here
   reset: () => {
@@ -14,11 +17,11 @@ const useSomeStore = create<State & Actions>()((set, get, store) => ({
 }))
 ```
 
-Resetting multiple stores at once
+Resetting multiple stores at once:
 
 ```ts
 import type { StateCreator } from 'zustand'
-import { create: actualCreate } from 'zustand'
+import { create as actualCreate } from 'zustand'
 
 const storeResetFns = new Set<() => void>()
 

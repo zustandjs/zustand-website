@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: Writing Tests
+description: How to set up Jest or Vitest to test React components and Zustand stores, resetting stores between tests.
 nav: 18
 ---
 
@@ -26,7 +26,7 @@ See these resources for test runner configuration instructions:
 **We recommend using [React Testing Library (RTL)](https://testing-library.com/docs/react-testing-library/intro)
 to test out React components that connect to Zustand**. RTL is a simple and complete React DOM
 testing utility that encourages good testing practices. It uses ReactDOM's `render` function and
-`act` from `react-dom/test-utils`. Furthermore, [Native Testing Library (RNTL)](https://testing-library.com/docs/react-native-testing-library/intro)
+`act` from React. Furthermore, [Native Testing Library (RNTL)](https://testing-library.com/docs/react-native-testing-library/intro)
 is the alternative to RTL to test out React Native components. The [Testing Library](https://testing-library.com/)
 family of tools also includes adapters for many other popular frameworks.
 
@@ -55,7 +55,7 @@ this means your application logic does not need to be changed or mocked when wri
 > **Note**: Since Jest and Vitest have slight differences, like Vitest using **ES modules** and Jest using
 > **CommonJS modules**, you need to keep that in mind if you are using Vitest instead of Jest.
 
-The mock provided below will enable the relevant test runner to reset the zustand stores after each test.
+The mock provided below will enable the relevant test runner to reset the Zustand stores after each test.
 
 ### Shared code just for testing purposes
 
@@ -79,7 +79,7 @@ export const counterStoreCreator: StateCreator<CounterStore> = (set) => ({
 
 ### Jest
 
-In the next steps we are going to setup our Jest environment in order to mock Zustand.
+In the next steps we are going to set up our Jest environment in order to mock Zustand.
 
 ```ts
 // __mocks__/zustand.ts
@@ -157,14 +157,14 @@ const config: JestConfigWithTsJest = {
 export default config
 ```
 
-> **Note**: to use TypeScript we need to install two packages `ts-jest` and `ts-node`.
+> **Note**: to use TypeScript we need to install two packages: `ts-jest` and `ts-node`.
 
 ### Vitest
 
-In the next steps we are going to setup our Vitest environment in order to mock Zustand.
+In the next steps we are going to set up our Vitest environment in order to mock Zustand.
 
 > **Warning:** In Vitest you can change the [root](https://vitest.dev/config/#root).
-> Due to that, you need make sure that you are creating your `__mocks__` directory in the right place.
+> Due to that, you need to make sure that you are creating your `__mocks__` directory in the right place.
 > Let's say that you change the **root** to `./src`, that means you need to create a `__mocks__`
 > directory under `./src`. The end result would be `./src/__mocks__`, rather than `./__mocks__`.
 > Creating `__mocks__` directory in the wrong place can lead to issues when using Vitest.
@@ -270,7 +270,7 @@ export default defineConfig((configEnv) =>
 
 ### Testing Components
 
-In the next examples we are going to use `useCounterStore`
+In the next examples we are going to use `useCounterStore`.
 
 > **Note**: all of these examples are written using TypeScript.
 
@@ -420,7 +420,7 @@ export const CounterWithContext = () => {
 }
 ```
 
-```tsx
+```ts
 // components/counter-with-context/index.ts
 export * from './counter-with-context'
 ```
@@ -463,7 +463,7 @@ const renderCounterWithContext = () => {
 
 ### Testing Stores
 
-In the next examples we are going to use `useCounterStore`
+In the next examples we are going to use `useCounterStore`.
 
 > **Note**: all of these examples are written using TypeScript.
 
@@ -557,7 +557,8 @@ export * from './counter'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { Counter, useCounterStore } from '../../../stores/use-counter-store.ts'
+import { useCounterStore } from '../../stores/use-counter-store'
+import { Counter } from './counter'
 
 describe('Counter', () => {
   test('should render with initial state of 1', async () => {
@@ -591,7 +592,7 @@ import {
   useCounterStoreContext,
 } from '../../contexts/use-counter-store-context'
 
-const Counter = () => {
+export const Counter = () => {
   const { count, inc } = useCounterStoreContext((state) => state)
 
   return (
@@ -612,7 +613,7 @@ export const CounterWithContext = () => {
 }
 ```
 
-```tsx
+```ts
 // components/counter-with-context/index.ts
 export * from './counter-with-context'
 ```
@@ -622,12 +623,17 @@ export * from './counter-with-context'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { CounterStoreContext } from '../../../contexts/use-counter-store-context'
-import { counterStoreCreator } from '../../../shared/counter-store-creator'
+import {
+  type CounterStoreApi,
+  CounterStoreContext,
+  createCounterStore,
+} from '../../contexts/use-counter-store-context'
+
+import { Counter } from './counter-with-context'
 
 describe('CounterWithContext', () => {
   test('should render with initial state of 1', async () => {
-    const counterStore = counterStoreCreator()
+    const counterStore = createCounterStore()
 
     renderCounterWithContext(counterStore)
 
@@ -637,7 +643,7 @@ describe('CounterWithContext', () => {
 
   test('should increase count by clicking a button', async () => {
     const user = userEvent.setup()
-    const counterStore = counterStoreCreator()
+    const counterStore = createCounterStore()
 
     renderCounterWithContext(counterStore)
 
@@ -649,8 +655,8 @@ describe('CounterWithContext', () => {
   })
 })
 
-const renderCounterWithContext = (store) => {
-  return render(<CounterWithContext />, {
+const renderCounterWithContext = (store: CounterStoreApi) => {
+  return render(<Counter />, {
     wrapper: ({ children }) => (
       <CounterStoreContext.Provider value={store}>{children}</CounterStoreContext.Provider>
     ),
@@ -662,13 +668,13 @@ const renderCounterWithContext = (store) => {
 
 - **React Testing Library**: [React Testing Library (RTL)](https://testing-library.com/docs/react-testing-library/intro)
   is a very lightweight solution for testing React components. It provides utility functions on top
-  of `react-dom` and `react-dom/test-utils`, in a way that encourages better testing practices. Its
+  of `react-dom` and React's `act`, in a way that encourages better testing practices. Its
   primary guiding principle is: "The more your tests resemble the way your software is used, the
   more confidence they can give you."
 - **Native Testing Library**: [Native Testing Library (RNTL)](https://testing-library.com/docs/react-native-testing-library/intro)
-  is a very lightweight solution for testing React Native components, similarly to RTL, but its
+  is a very lightweight solution for testing React Native components, similar to RTL, but its
   functions are built on top of `react-test-renderer`.
-- **Testing Implementation Details**: Blog post by Kent C. Dodds on why he recommends to avoid
+- **Testing Implementation Details**: Blog post by Kent C. Dodds on why he recommends avoiding
   [testing implementation details](https://kentcdodds.com/blog/testing-implementation-details).
 
 ## Demos

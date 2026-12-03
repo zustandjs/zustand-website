@@ -17,6 +17,7 @@ const nextStateCreatorFn = subscribeWithSelector(stateCreatorFn)
   - [Mutator](#mutator)
 - [Reference](#reference)
 - [Usage](#usage)
+  - [Subscribing to partial state updates](#subscribing-to-partial-state-updates)
 - [Troubleshooting](#troubleshooting)
 
 ## Types
@@ -48,7 +49,7 @@ subscribeWithSelector<T>(stateCreatorFn: StateCreator<T, [], []>): StateCreator<
 
 ## Usage
 
-### Subscribing partial state updates
+### Subscribing to partial state updates
 
 By subscribing to partial state updates, you register a callback that fires whenever the store's
 partial state updates. We can use `subscribe` for external state management.
@@ -75,7 +76,7 @@ const positionStore = createStore<PositionStore>()(
 const $dot = document.getElementById('dot') as HTMLDivElement
 
 $dot.addEventListener('mouseenter', (event) => {
-  const parent = event.currentTarget.parentElement
+  const parent = (event.currentTarget as HTMLDivElement).parentElement as HTMLDivElement
   const parentWidth = parent.clientWidth
   const parentHeight = parent.clientHeight
 
@@ -85,22 +86,22 @@ $dot.addEventListener('mouseenter', (event) => {
   })
 })
 
-const render: Parameters<typeof positionStore.subscribe>[0] = (state) => {
-  $dot.style.transform = `translate(${state.position.x}px, ${state.position.y}px)`
+const render = (position: PositionStoreState['position']) => {
+  $dot.style.transform = `translate(${position.x}px, ${position.y}px)`
 }
 
-render(positionStore.getInitialState(), positionStore.getInitialState())
+render(positionStore.getInitialState().position)
 
 positionStore.subscribe((state) => state.position, render)
 
-const logger: Parameters<typeof positionStore.subscribe>[0] = (x) => {
+const logger = (x: number) => {
   console.log('new x position', { x })
 }
 
 positionStore.subscribe((state) => state.position.x, logger)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">

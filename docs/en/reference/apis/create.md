@@ -22,7 +22,7 @@ const useSomeStore = create(stateCreatorFn)
   - [Updating state with no store actions](#updating-state-with-no-store-actions)
   - [Subscribing to state updates](#subscribing-to-state-updates)
 - [Troubleshooting](#troubleshooting)
-  - [I’ve updated the state, but the screen doesn’t update](#ive-updated-the-state-but-the-screen-doesnt-update)
+  - [I've updated the state, but the screen doesn't update](#ive-updated-the-state-but-the-screen-doesnt-update)
 
 ## Types
 
@@ -122,7 +122,7 @@ correctly, and avoid unexpected behaviors.
 
 > [!NOTE]
 > By default, `set` function performs a shallow merge. If you need to completely replace the state
-> with a new one, use the `replace` parameter set to `true`
+> with a new one, use the `replace` parameter set to `true`.
 
 ```tsx
 import { create } from 'zustand'
@@ -288,7 +288,7 @@ export default function MovingDot() {
 
 ### Updating state with no store actions
 
-Defining actions at module level, external to the store have a few advantages like: it doesn't
+Defining actions at module level, external to the store, has a few advantages like: it doesn't
 require a hook to call an action, and it facilitates code splitting.
 
 > [!NOTE]
@@ -330,7 +330,7 @@ export default function MovingDot() {
           height: 20,
         }}
         onMouseEnter={(event) => {
-          const parent = event.currentTarget.parentElement
+          const parent = event.currentTarget.parentElement as HTMLDivElement
           const parentWidth = parent.clientWidth
           const parentHeight = parent.clientHeight
 
@@ -401,7 +401,7 @@ export default function MovingDot() {
           height: 20,
         }}
         onMouseEnter={(event) => {
-          const parent = event.currentTarget.parentElement
+          const parent = event.currentTarget.parentElement as HTMLDivElement
           const parentWidth = parent.clientWidth
           const parentHeight = parent.clientHeight
 
@@ -418,16 +418,17 @@ export default function MovingDot() {
 
 ## Troubleshooting
 
-### I’ve updated the state, but the screen doesn’t update
+### I've updated the state, but the screen doesn't update
 
 In the previous example, the `position` object is always created fresh from the current cursor
-position. But often, you will want to include existing data as a part of the new object you’re
+position. But often, you will want to include existing data as a part of the new object you're
 creating. For example, you may want to update only one field in a form, but keep the previous
 values for all other fields.
 
-These input fields don’t work because the `onChange` handlers mutate the state:
+These input fields don't work because the `onChange` handlers mutate the state:
 
 ```tsx
+import { type ChangeEvent } from 'react'
 import { create } from 'zustand'
 
 type PersonStoreState = {
@@ -493,7 +494,7 @@ For example, this line mutates the state from a past render:
 person.firstName = e.target.value
 ```
 
-The reliable way to get the behavior you’re looking for is to create a new object and pass it to
+The reliable way to get the behavior you're looking for is to create a new object and pass it to
 `setPerson`. But here you want to also copy the existing data into it because only one of the
 fields has changed:
 
@@ -502,15 +503,17 @@ setPerson({ ...person, firstName: e.target.value }) // New first name from the i
 ```
 
 > [!NOTE]
-> We don’t need to copy every property separately due to `set` function performing shallow merge by
-> default.
+> The `set` function only merges the top level of the state, so nested objects like `person` must be
+> copied with the spread syntax. Spreading copies every existing field, so you only need to list the
+> field that changed.
 
 Now the form works!
 
-Notice how you didn’t declare a separate state variable for each input field. For large forms,
+Notice how you didn't declare a separate state variable for each input field. For large forms,
 keeping all data grouped in an object is very convenient—as long as you update it correctly!
 
-```tsx {27,31,35}
+```tsx {28,32,36}
+import { type ChangeEvent } from 'react'
 import { create } from 'zustand'
 
 type PersonStoreState = {
@@ -529,7 +532,7 @@ const usePersonStore = create<PersonStore>()((set) => ({
     lastName: 'Hepworth',
     email: 'bhepworth@sculpture.com',
   },
-  setPerson: (nextPerson) => set(nextPerson),
+  setPerson: (nextPerson) => set({ person: nextPerson }),
 }))
 
 export default function Form() {

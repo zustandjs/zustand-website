@@ -10,7 +10,7 @@ nav: 31
 
 > [!WARNING]
 > In order to use `immer` from `zustand/middleware/immer` you need to install
-> `immer` library.
+> the `immer` library.
 
 ```js
 const nextStateCreatorFn = immer(stateCreatorFn)
@@ -21,6 +21,7 @@ const nextStateCreatorFn = immer(stateCreatorFn)
   - [Mutator](#mutator)
 - [Reference](#reference)
 - [Usage](#usage)
+  - [Updating state without boilerplate code](#updating-state-without-boilerplate-code)
 - [Troubleshooting](#troubleshooting)
 
 ## Types
@@ -129,7 +130,7 @@ render(personStore.getInitialState(), personStore.getInitialState())
 personStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <label style="display: block">
@@ -160,9 +161,7 @@ type PersonStoreState = {
 
 type PersonStoreActions = {
   setPerson: (
-    nextPerson:
-      | PersonStoreState['person']
-      | ((person: PersonStoreState['person']) => PersonStoreState['person']),
+    nextPerson: PersonStoreState['person'] | ((person: PersonStoreState['person']) => void),
   ) => void
 }
 
@@ -177,7 +176,11 @@ const personStore = createStore<PersonStore>()(
     },
     setPerson: (nextPerson) =>
       set((state) => {
-        state.person = typeof nextPerson === 'function' ? nextPerson(state.person) : nextPerson
+        if (typeof nextPerson === 'function') {
+          nextPerson(state.person)
+        } else {
+          state.person = nextPerson
+        }
       }),
   })),
 )

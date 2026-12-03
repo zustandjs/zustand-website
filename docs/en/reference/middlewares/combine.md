@@ -8,11 +8,11 @@ nav: 32
 
 `combine` middleware lets you create a cohesive state by merging an initial state with a state
 creator function that adds new state slices and actions. This is really helpful as it automatically
-infers types, so there’s no need for explicit type definitions.
+infers types, so there's no need for explicit type definitions.
 
 > [!TIP]
-> This makes state management more straightforward and efficient by making curried version of
-> `create` and `createStore` not necessary for middleware usage.
+> This makes state management more straightforward and efficient by making the curried versions of
+> `create` and `createStore` unnecessary for middleware usage.
 
 ```js
 const nextStateCreatorFn = combine(initialState, additionalStateCreatorFn)
@@ -53,7 +53,7 @@ combine<T extends object, U extends object>(initialState: T, additionalStateCrea
 ### Creating a store with inferred types
 
 This example shows you how you can create a store and get types automatically inferred, so you
-don’t need to define them explicitly.
+don't need to define them explicitly.
 
 ```ts
 import { createStore } from 'zustand/vanilla'
@@ -61,7 +61,7 @@ import { combine } from 'zustand/middleware'
 
 const positionStore = createStore(
   combine({ position: { x: 0, y: 0 } }, (set) => ({
-    setPosition: (position) => set({ position }),
+    setPosition: (position: { x: number; y: number }) => set({ position }),
   })),
 )
 
@@ -84,7 +84,7 @@ render(positionStore.getInitialState(), positionStore.getInitialState())
 positionStore.subscribe(render)
 ```
 
-Here's the `html` code
+Here's the `html` code:
 
 ```html
 <div id="dot-container" style="position: relative; width: 100vw; height: 100vh;">

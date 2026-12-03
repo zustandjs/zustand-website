@@ -1,5 +1,6 @@
 ---
 title: Practice with no store actions
+description: Define Zustand actions at module level with setState instead of colocating them inside the store.
 nav: 5
 ---
 
@@ -8,6 +9,8 @@ The recommended usage is to colocate actions and states within the store (let yo
 For example:
 
 ```js
+import { create } from 'zustand'
+
 export const useBoundStore = create((set) => ({
   count: 0,
   text: 'hello',
@@ -23,6 +26,8 @@ This creates a self-contained store with data and actions together.
 An alternative approach is to define actions at module level, external to the store.
 
 ```js
+import { create } from 'zustand'
+
 export const useBoundStore = create(() => ({
   count: 0,
   text: 'hello',
