@@ -1,7 +1,6 @@
 ---
 title: How to migrate to v5 from v4
 description: How to migrate a Zustand app from v4 to v5, covering breaking changes and their fixes
-nav: 37
 ---
 
 # How to migrate to v5 from v4

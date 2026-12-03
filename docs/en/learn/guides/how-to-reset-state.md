@@ -1,7 +1,6 @@
 ---
 title: How to reset state
 description: Reset a Zustand store, or several stores at once, back to their initial state.
-nav: 20
 ---
 
 The following pattern can be used to reset the state to its initial value.

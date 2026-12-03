@@ -2,7 +2,6 @@
 title: useStore
 description: How to use vanilla stores in React
 tag: react
-nav: 25
 ---
 
 `useStore` is a React Hook that lets you use a vanilla store in React.
@@ -10,19 +9,6 @@ nav: 25
 ```js
 const someState = useStore(store, selectorFn)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Using a global vanilla store in React](#using-a-global-vanilla-store-in-react)
-  - [Using dynamic global vanilla stores in React](#using-dynamic-global-vanilla-stores-in-react)
-  - [Using scoped (non-global) vanilla store in React](#using-scoped-non-global-vanilla-store-in-react)
-  - [Using dynamic scoped (non-global) vanilla stores in React](#using-dynamic-scoped-non-global-vanilla-stores-in-react)
-- [Troubleshooting](#troubleshooting)
-  - [I get "Maximum update depth exceeded" or "The result of getSnapshot should be cached"](#i-get-maximum-update-depth-exceeded-or-the-result-of-getsnapshot-should-be-cached)
-  - [My component doesn't re-render after I update the state](#my-component-doesnt-re-render-after-i-update-the-state)
-  - [My state resets on every render, or updates seem to do nothing](#my-state-resets-on-every-render-or-updates-seem-to-do-nothing)
 
 ## Types
 

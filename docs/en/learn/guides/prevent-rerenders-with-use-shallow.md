@@ -1,7 +1,6 @@
 ---
 title: Prevent re-renders with useShallow
 description: Use useShallow to avoid re-renders when a selector returns a new but shallowly equal value.
-nav: 9
 ---
 
 When you need to subscribe to a computed state from a store, the recommended way is to

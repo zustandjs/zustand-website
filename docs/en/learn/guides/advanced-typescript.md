@@ -1,7 +1,6 @@
 ---
 title: Advanced TypeScript guide
 description: Advanced TypeScript patterns for Zustand, including middleware typing, mutators, and slices.
-nav: 13
 ---
 
 ## Basic usage

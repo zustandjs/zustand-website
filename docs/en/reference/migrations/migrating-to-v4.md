@@ -1,7 +1,6 @@
 ---
 title: Migrating to v4
 description: How to migrate Zustand type usage from v3 to v4
-nav: 38
 ---
 
 The only breaking changes are in types.

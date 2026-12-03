@@ -1,7 +1,6 @@
 ---
 title: shallow
 description: How to compare simple data effectively
-nav: 24
 ---
 
 `shallow` lets you run fast checks on simple data structures. It effectively identifies changes in
@@ -14,18 +13,6 @@ arrays within them.
 ```js
 const equal = shallow(a, b)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Comparing Primitives](#comparing-primitives)
-  - [Comparing Objects](#comparing-objects)
-  - [Comparing Sets](#comparing-sets)
-  - [Comparing Maps](#comparing-maps)
-- [Troubleshooting](#troubleshooting)
-  - [Comparing objects returns `false` even if they are identical](#comparing-objects-returns-false-even-if-they-are-identical)
-  - [Comparing objects with different prototypes](#comparing-objects-with-different-prototypes)
 
 ## Types
 

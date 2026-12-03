@@ -1,8 +1,6 @@
 import { defineConfig } from '@rspress/core'
 import { transformerCompatibleMetaHighlight } from '@rspress/core/shiki-transformers'
 import { pluginClientRedirects } from '@rspress/plugin-client-redirects'
-import { pluginPlayground } from '@rspress/plugin-playground'
-import { pluginPreview } from '@rspress/plugin-preview'
 
 export default defineConfig({
   llms: true,
@@ -16,8 +14,6 @@ export default defineConfig({
     },
   },
   plugins: [
-    pluginPreview(),
-    pluginPlayground(),
     pluginClientRedirects({
       redirects: [
         // getting-started/ → learn/getting-started/

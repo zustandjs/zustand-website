@@ -2,7 +2,6 @@
 title: create
 description: How to create stores
 tag: react
-nav: 21
 ---
 
 `create` lets you create a React Hook with API utilities attached.
@@ -10,19 +9,6 @@ nav: 21
 ```js
 const useSomeStore = create(stateCreatorFn)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Updating state based on previous state](#updating-state-based-on-previous-state)
-  - [Updating Primitives in State](#updating-primitives-in-state)
-  - [Updating Objects in State](#updating-objects-in-state)
-  - [Updating Arrays in State](#updating-arrays-in-state)
-  - [Updating state with no store actions](#updating-state-with-no-store-actions)
-  - [Subscribing to state updates](#subscribing-to-state-updates)
-- [Troubleshooting](#troubleshooting)
-  - [I've updated the state, but the screen doesn't update](#ive-updated-the-state-but-the-screen-doesnt-update)
 
 ## Types
 

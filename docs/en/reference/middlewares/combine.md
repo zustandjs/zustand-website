@@ -1,7 +1,6 @@
 ---
 title: combine
 description: How to create a store and get types automatically inferred
-nav: 32
 ---
 
 # combine
@@ -17,16 +16,6 @@ infers types, so there's no need for explicit type definitions.
 ```js
 const nextStateCreatorFn = combine(initialState, additionalStateCreatorFn)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Creating a store with inferred types](#creating-a-store-with-inferred-types)
-- [Troubleshooting](#troubleshooting)
-  - [`Property 'increment' does not exist` when calling an action through `get()`](#property-increment-does-not-exist-when-calling-an-action-through-get)
-  - [`Type 'User' is not assignable to type 'null'`](#type-user-is-not-assignable-to-type-null)
-  - [Actions disappear after calling `set` with `replace`](#actions-disappear-after-calling-set-with-replace)
 
 ## Types
 

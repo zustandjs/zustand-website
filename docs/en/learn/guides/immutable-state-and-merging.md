@@ -1,7 +1,6 @@
 ---
 title: Immutable state and merging
 description: How Zustand's set function merges state one level deep and how to update nested objects immutably.
-nav: 7
 ---
 
 Like with React's `useState`, we need to update state immutably.

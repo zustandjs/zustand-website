@@ -1,7 +1,6 @@
 ---
 title: createContext from zustand/context
 description: How to use the deprecated createContext from zustand/context in v3 and migrate away from it
-nav: 39
 ---
 
 A special `createContext` is provided since v3.5,

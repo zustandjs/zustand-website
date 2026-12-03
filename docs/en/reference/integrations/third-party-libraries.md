@@ -1,7 +1,6 @@
 ---
 title: Third-party libraries
 description: Community-built libraries that extend Zustand with extra middleware, utilities, and framework adapters
-nav: 36
 ---
 
 Zustand provides bear necessities for state management.

@@ -1,7 +1,6 @@
 ---
 title: Slices pattern
 description: Split a large Zustand store into smaller, composable slices and combine them into one bound store.
-nav: 6
 ---
 
 ## Slicing the store into smaller stores

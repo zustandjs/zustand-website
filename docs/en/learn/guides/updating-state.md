@@ -1,7 +1,6 @@
 ---
 title: Updating state
 description: Update flat and deeply nested Zustand state immutably with set, Immer, optics-ts, or Ramda.
-nav: 4
 ---
 
 ## Flat updates

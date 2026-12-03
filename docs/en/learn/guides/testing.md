@@ -1,7 +1,6 @@
 ---
 title: Testing
 description: How to set up Jest or Vitest to test React components and Zustand stores, resetting stores between tests.
-nav: 18
 ---
 
 ## Setting Up a Test Environment

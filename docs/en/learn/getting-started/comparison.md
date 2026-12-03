@@ -1,7 +1,6 @@
 ---
 title: Comparison
 description: How Zustand stacks up against similar libraries
-nav: 2
 ---
 
 Zustand is one of many state management libraries for React.

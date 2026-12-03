@@ -1,7 +1,6 @@
 ---
 title: 'Tutorial: tic-tac-toe'
 description: Build a tic-tac-toe game with React and Zustand, step by step, including a time-travel feature.
-nav: 3
 ---
 
 # Tutorial: tic-tac-toe

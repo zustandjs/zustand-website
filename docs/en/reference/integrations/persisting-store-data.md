@@ -1,7 +1,6 @@
 ---
 title: Persisting store data
 description: How to persist Zustand state to localStorage, AsyncStorage, IndexedDB, or custom storage with the persist middleware
-nav: 34
 ---
 
 The `persist` middleware enables you to store your Zustand state in a storage (e.g.,

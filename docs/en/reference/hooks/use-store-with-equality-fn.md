@@ -2,7 +2,6 @@
 title: useStoreWithEqualityFn
 description: How to use vanilla stores effectively in React
 tag: react
-nav: 26
 ---
 
 `useStoreWithEqualityFn` is a React Hook that lets you use a vanilla store in React, just like
@@ -16,19 +15,6 @@ granular control over when components re-render, improving performance and respo
 ```js
 const someState = useStoreWithEqualityFn(store, selectorFn, equalityFn)
 ```
-
-- [Types](#types)
-  - [Signature](#signature)
-- [Reference](#reference)
-- [Usage](#usage)
-  - [Using a global vanilla store in React](#using-a-global-vanilla-store-in-react)
-  - [Using dynamic global vanilla stores in React](#using-dynamic-global-vanilla-stores-in-react)
-  - [Using scoped (non-global) vanilla store in React](#using-scoped-non-global-vanilla-store-in-react)
-  - [Using dynamic scoped (non-global) vanilla stores in React](#using-dynamic-scoped-non-global-vanilla-stores-in-react)
-- [Troubleshooting](#troubleshooting)
-  - [I get "Cannot find module 'use-sync-external-store/shim/with-selector'"](#i-get-cannot-find-module-use-sync-external-storeshimwith-selector)
-  - [My component re-renders on every store update even though the selected values didn't change](#my-component-re-renders-on-every-store-update-even-though-the-selected-values-didnt-change)
-  - [My component doesn't re-render after I update the state, or my state resets on every render](#my-component-doesnt-re-render-after-i-update-the-state-or-my-state-resets-on-every-render)
 
 ## Types
 

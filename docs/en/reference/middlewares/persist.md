@@ -1,7 +1,6 @@
 ---
 title: persist
 description: How to persist a store's state across page reloads or app restarts with the persist middleware
-nav: 28
 ---
 
 # persist
@@ -16,23 +15,6 @@ const nextStateCreatorFn = persist(stateCreatorFn, persistOptions)
 This page is the API reference for `persist`. For a task-oriented walkthrough (choosing a storage
 engine, React Native, IndexedDB, Next.js, syncing tabs), see
 [Persisting store data](../integrations/persisting-store-data.md).
-
-- [Types](#types)
-  - [Signature](#signature)
-  - [Mutator](#mutator)
-- [Reference](#reference)
-  - [Options](#options)
-  - [Persist API](#persist-api)
-  - [`createJSONStorage`](#createjsonstorage)
-  - [Storage types](#storage-types)
-- [Usage](#usage)
-  - [Persisting a state](#persisting-a-state)
-  - [Persisting a state partially](#persisting-a-state-partially)
-  - [Persisting a state with custom storage](#persisting-a-state-with-custom-storage)
-  - [Persisting a state through versioning and migrations](#persisting-a-state-through-versioning-and-migrations)
-  - [Persisting a state with nested objects](#persisting-a-state-with-nested-objects)
-  - [Persisting a state and hydrating it manually](#persisting-a-state-and-hydrating-it-manually)
-- [Troubleshooting](#troubleshooting)
 
 ## Types
 
