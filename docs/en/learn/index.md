@@ -41,7 +41,7 @@ Guides for typing stores, actions, and selectors with TypeScript.
 
 Using Zustand in server-rendered and framework-specific environments.
 
-- [Next.js](./guides/nextjs.md) — Set up Zustand in a Next.js app with proper SSR handling.
+- [Next.js](./guides/nextjs.md) — Set up Zustand in the App Router or Pages Router, with a store per request or a global store.
 - [SSR and hydration](./guides/ssr-and-hydration.md) — Render on the server with a store per request, and hydrate without mismatches.
 - [Initialize state with props](./guides/initialize-state-with-props.md) — Seed a store's initial state from React component props.
 - [Connect to state with URL](./guides/connect-to-state-with-url-hash.md) — Sync store state with the URL hash or query parameters for shareable UI state.
