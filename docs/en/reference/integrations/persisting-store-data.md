@@ -4,39 +4,21 @@ description: How to persist Zustand state to localStorage, AsyncStorage, Indexed
 nav: 34
 ---
 
-The Persist middleware enables you to store
-your Zustand state in a storage
-(e.g., `localStorage`, `AsyncStorage`, `IndexedDB`, etc.),
-thus persisting its data.
+The `persist` middleware enables you to store your Zustand state in a storage (e.g.,
+`localStorage`, `AsyncStorage`, `IndexedDB`, etc.), thus persisting its data.
 
-Note that this middleware supports both
-synchronous storages, like `localStorage`,
-and asynchronous storages, like `AsyncStorage`,
-but using an asynchronous storage does come with a cost.
-See [Hydration and asynchronous storages](#hydration-and-asynchronous-storages)
-for more details.
+This guide walks through common persistence tasks. Every option and method is documented in the
+[`persist` reference](../middlewares/persist.md).
+
+Note that this middleware supports both synchronous storages, like `localStorage`, and
+asynchronous storages, like `AsyncStorage`, but using an asynchronous storage does come with a
+cost. See [Hydration and asynchronous storages](#hydration-and-asynchronous-storages) for more
+details.
 
 ## Simple example
 
-```js
-import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
-
-export const useBearStore = create()(
-  persist(
-    (set, get) => ({
-      bears: 0,
-      addABear: () => set({ bears: get().bears + 1 }),
-    }),
-    {
-      name: 'food-storage', // name of the item in the storage (must be unique)
-      storage: createJSONStorage(() => sessionStorage), // (optional) by default, 'localStorage' is used
-    },
-  ),
-)
-```
-
-## TypeScript simple example
+Wrap your state creator with `persist` and give it a unique [`name`](../middlewares/persist.md#name):
+the key your state is stored under.
 
 ```ts
 import { create } from 'zustand'
@@ -61,500 +43,39 @@ export const useBearStore = create<BearStore>()(
 )
 ```
 
-## Options
+Basic TypeScript usage doesn't require anything special except for writing `create<State>()(...)`
+instead of `create(...)` (see the [Advanced TypeScript guide](../../learn/guides/advanced-typescript.md)).
 
-### `name`
+## Common tasks
 
-This is the only required option.
-The given name is going to be the key
-used to store your Zustand state in the storage,
-so it must be unique.
+| I want to...                                           | Use                                                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Store only some fields                                 | [`partialize`](../middlewares/persist.md#partialize)                                              |
+| Rename or reshape persisted fields without losing data | [`version`](../middlewares/persist.md#version) and [`migrate`](../middlewares/persist.md#migrate) |
+| Keep nested defaults when hydrating                    | [`merge`](../middlewares/persist.md#merge)                                                        |
+| Run code before or after hydration                     | [`onRehydrateStorage`](../middlewares/persist.md#onrehydratestorage)                              |
+| Decide when hydration happens                          | [`skipHydration`](../middlewares/persist.md#skiphydration) and `rehydrate()`                      |
+| Clear the stored value, or change the key or storage   | [Persist API](../middlewares/persist.md#persist-api)                                              |
+| Customize JSON serialization                           | [`createJSONStorage`](../middlewares/persist.md#createjsonstorage)                                |
 
-### `storage`
+## Use another storage engine
 
-> Type: `PersistStorage<S>`
-
-The `PersistStorage` type can be imported with:
+By default, `persist` uses `localStorage`. Use
+[`createJSONStorage`](../middlewares/persist.md#createjsonstorage) to plug in any engine that has
+`getItem`, `setItem` and `removeItem`, such as `sessionStorage` (see the simple example above) or
+React Native's `AsyncStorage`:
 
 ```ts
-import type { PersistStorage } from 'zustand/middleware'
-```
-
-> Default: `createJSONStorage(() => localStorage)`
-
-Enables you to use your own storage. It's recommended to use the [`createJSONStorage`](#createjsonstorage) helper function to create a `storage` object from any storage engine that implements the `StateStorage` interface (`getItem`, `setItem` and `removeItem`).
-
-Example:
-
-```js
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
-export const useBoundStore = create(
-  persist(
-    (set, get) => ({
-      // ...
-    }),
-    {
-      // ...
-      storage: createJSONStorage(() => AsyncStorage),
-    },
-  ),
-)
-```
-
-### `partialize`
-
-> Type: `(state: Object) => Object`
-
-> Default: `(state) => state`
-
-Enables you to pick some of the state's fields to be stored in the storage.
-
-You could omit multiple fields using the following:
-
-```js
-export const useBoundStore = create(
-  persist(
-    (set, get) => ({
-      foo: 0,
-      bar: 1,
-    }),
-    {
-      // ...
-      partialize: (state) =>
-        Object.fromEntries(Object.entries(state).filter(([key]) => !['foo'].includes(key))),
-    },
-  ),
-)
-```
-
-Or you could allow only specific fields using the following:
-
-```js
-export const useBoundStore = create(
-  persist(
-    (set, get) => ({
-      foo: 0,
-      bar: 1,
-    }),
-    {
-      // ...
-      partialize: (state) => ({ foo: state.foo }),
-    },
-  ),
-)
-```
-
-### `onRehydrateStorage`
-
-> Type: `(state: Object) => ((state?: Object, error?: unknown) => void) | void`
-
-This option enables you to pass a listener function
-that will be called when the storage is hydrated.
-
-Example:
-
-```js
-export const useBoundStore = create(
-  persist(
-    (set, get) => ({
-      // ...
-    }),
-    {
-      // ...
-      onRehydrateStorage: (state) => {
-        console.log('hydration starts')
-
-        // optional
-        return (state, error) => {
-          if (error) {
-            console.log('an error happened during hydration', error)
-          } else {
-            console.log('hydration finished')
-          }
-        }
-      },
-    },
-  ),
-)
-```
-
-### `version`
-
-> Type: `number`
-
-> Default: `0`
-
-If you want to introduce a breaking change in your storage
-(e.g., renaming a field), you can specify a new version number.
-By default, if the version in the storage
-does not match the version in the code,
-the stored value won't be used.
-You can use the [migrate](#migrate) function (see below)
-to handle breaking changes in order to persist previously stored data.
-
-### `migrate`
-
-> Type: `(persistedState: Object, version: number) => Object | Promise<Object>`
-
-> Default: `undefined`
-
-You can use this option to handle version migrations.
-The migrate function takes the persisted state
-and the version number as arguments.
-It must return a state that is compliant
-with the latest version (the version in the code).
-
-For instance, if you want to rename a field, you can use the following:
-
-```js
-export const useBoundStore = create(
-  persist(
-    (set, get) => ({
-      newField: 0, // let's say this field was named otherwise in version 0
-    }),
-    {
-      // ...
-      version: 1, // a migration will be triggered if the version in the storage mismatches this one
-      migrate: (persistedState, version) => {
-        if (version === 0) {
-          // if the stored value is in version 0, we rename the field to the new name
-          persistedState.newField = persistedState.oldField
-          delete persistedState.oldField
-        }
-
-        return persistedState
-      },
-    },
-  ),
-)
-```
-
-### `merge`
-
-> Type: `(persistedState: Object, currentState: Object) => Object`
-
-> Default: `(persistedState, currentState) => ({ ...currentState, ...persistedState })`
-
-In some cases, you might want to use a custom merge function
-to merge the persisted value with the current state.
-
-By default, the middleware does a shallow merge.
-The shallow merge might not be enough
-if you have partially persisted nested objects.
-For instance, if the storage contains the following:
-
-```ts
-{
-  foo: {
-    bar: 0,
-  }
-}
-```
-
-But your Zustand store contains:
-
-```ts
-{
-  foo: {
-    bar: 0,
-    baz: 1,
-  }
-}
-```
-
-The shallow merge will erase the `baz` field from the `foo` object.
-One way to fix this would be to give a custom deep merge function:
-
-```js
-export const useBoundStore = create(
-  persist(
-    (set, get) => ({
-      foo: {
-        bar: 0,
-        baz: 1,
-      },
-    }),
-    {
-      // ...
-      merge: (persistedState, currentState) => deepMerge(currentState, persistedState),
-    },
-  ),
-)
-```
-
-### `skipHydration`
-
-> Type: `boolean | undefined`
-
-> Default: `undefined`
-
-By default, the store will be hydrated on initialization.
-
-In some applications you may need to control when the first hydration occurs.
-For example, in server-rendered apps.
-
-If you set `skipHydration`, the initial call for hydration isn't called,
-and it is left up to you to manually call `rehydrate()`.
-
-```js
-export const useBoundStore = create(
-  persist(
-    () => ({
-      count: 0,
-      // ...
-    }),
-    {
-      // ...
-      skipHydration: true,
-    },
-  ),
-)
-```
-
-```jsx
-import { useEffect } from 'react'
-import { useBoundStore } from './path-to-store'
-
-export function StoreConsumer() {
-  // hydrate persisted store on mount
-  useEffect(() => {
-    useBoundStore.persist.rehydrate()
-  }, [])
-
-  return (
-    //...
-  )
-}
-```
-
-## API
-
-> Version: >=3.6.3
-
-The Persist API enables you to do a number of interactions
-with the Persist middleware
-from inside or outside of a React component.
-
-### `getOptions`
-
-> Type: `() => Partial<PersistOptions>`
-
-> Returns: Options of the Persist middleware
-
-For example, it can be used to obtain the storage name:
-
-```ts
-useBoundStore.persist.getOptions().name
-```
-
-### `setOptions`
-
-> Type: `(newOptions: Partial<PersistOptions>) => void`
-
-Changes the middleware options.
-Note that the new options will be merged with the current ones.
-
-For instance, this can be used to change the storage name:
-
-```ts
-useBoundStore.persist.setOptions({
-  name: 'new-name',
-})
-```
-
-Or even to change the storage engine:
-
-```ts
-useBoundStore.persist.setOptions({
-  storage: createJSONStorage(() => sessionStorage),
-})
-```
-
-### `clearStorage`
-
-> Type: `() => void`
-
-Clears everything stored under the [name](#name) key.
-
-```ts
-useBoundStore.persist.clearStorage()
-```
-
-### `rehydrate`
-
-> Type: `() => Promise<void>`
-
-In some cases, you might want to trigger the rehydration manually.
-This can be done by calling the `rehydrate` method.
-
-```ts
-await useBoundStore.persist.rehydrate()
-```
-
-### `hasHydrated`
-
-> Type: `() => boolean`
-
-This is a non-reactive getter to check
-if the storage has been hydrated
-(note that it updates when calling [`rehydrate`](#rehydrate)).
-
-```ts
-useBoundStore.persist.hasHydrated()
-```
-
-### `onHydrate`
-
-> Type: `(listener: (state) => void) => () => void`
-
-> Returns: Unsubscribe function
-
-This listener will be called when the hydration process starts.
-
-```ts
-const unsub = useBoundStore.persist.onHydrate((state) => {
-  console.log('hydration starts')
-})
-
-// later on...
-unsub()
-```
-
-### `onFinishHydration`
-
-> Type: `(listener: (state) => void) => () => void`
-
-> Returns: Unsubscribe function
-
-This listener will be called when the hydration process ends.
-
-```ts
-const unsub = useBoundStore.persist.onFinishHydration((state) => {
-  console.log('hydration finished')
-})
-
-// later on...
-unsub()
-```
-
-### `createJSONStorage`
-
-> Type: `(getStorage: () => StateStorage, options?: JsonStorageOptions) => PersistStorage`
-
-> Returns: `PersistStorage`
-
-This helper function enables you to create a [`storage`](#storage) object which is useful when you want to use a custom storage engine.
-
-`getStorage` is a function that returns the storage engine with the properties `getItem`, `setItem`, and `removeItem`.
-
-`options` is an optional object that can be used to customize the serialization and deserialization of the data. `options.reviver` is a function that is passed to `JSON.parse` to deserialize the data. `options.replacer` is a function that is passed to `JSON.stringify` to serialize the data.
-
-```js
-import { createJSONStorage } from 'zustand/middleware'
-
-const storage = createJSONStorage(() => sessionStorage, {
-  reviver: (key, value) => {
-    if (value && value.type === 'date') {
-      return new Date(value)
-    }
-    return value
-  },
-  replacer: (key, value) => {
-    // NOTE: the result of `.toJSON()` is passed to the
-    // replacer function as value if it is available so
-    // a Date is always a `string` at this point
-    if (key === 'someDate') return { type: 'date', value }
-    return value
-  },
-})
-```
-
-## Hydration and asynchronous storages
-
-To explain what the "cost" of asynchronous storages is,
-you need to understand what hydration is.
-
-In a nutshell, hydration is a process
-of retrieving persisted state from the storage
-and merging it with the current state.
-
-The Persist middleware does two kinds of hydration:
-synchronous and asynchronous.
-If the given storage is synchronous (e.g., `localStorage`),
-hydration will be done synchronously.
-On the other hand, if the given storage is asynchronous (e.g., `AsyncStorage`),
-hydration will be done asynchronously (shocking, I know!).
-
-But what's the catch?
-With synchronous hydration,
-the Zustand store will already have been hydrated at its creation.
-In contrast, with asynchronous hydration,
-the Zustand store will be hydrated later on, in a microtask.
-
-Why does it matter?
-Asynchronous hydration can cause some unexpected behaviors.
-For instance, if you use Zustand in a React app,
-the store will **not** be hydrated at the initial render.
-In cases where your app depends on the persisted value at page load,
-you might want to wait until
-the store has been hydrated before showing anything.
-For example, your app might think the user
-is not logged in because it's the default,
-but in reality the store has not been hydrated yet.
-
-If your app does depend on the persisted state at page load,
-see [_How can I check if my store has been hydrated_](#how-can-i-check-if-my-store-has-been-hydrated)
-in the [FAQ](#faq) section below.
-
-### Usage in Next.js
-
-Next.js uses server-side rendering, and it will compare the rendered component on the server with the one rendered on client.
-But since you are using data from browser to change your component, the two renders will differ and Next.js will throw a warning at you.
-
-The errors usually are:
-
-- Text content does not match server-rendered HTML
-- Hydration failed because the initial UI does not match what was rendered on the server
-- There was an error while hydrating. Because the error happened outside of a Suspense boundary, the entire root will switch to client rendering
-
-To solve these errors, create a custom hook so that Zustand waits a little before changing your components.
-
-Create a file with the following:
-
-```ts
-// useStore.ts
-import { useState, useEffect } from 'react'
-
-const useStore = <T, F>(
-  store: (callback: (state: T) => unknown) => unknown,
-  callback: (state: T) => F,
-) => {
-  const result = store(callback) as F
-  const [data, setData] = useState<F>()
-
-  useEffect(() => {
-    setData(result)
-  }, [result])
-
-  return data
+type BearStore = {
+  bears: number
+  addABear: () => void
 }
 
-export default useStore
-```
-
-Now in your pages, you will use the hook a little bit differently:
-
-```ts
-// useBearStore.ts
-
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-
-// the store itself does not need any change
-export const useBearStore = create(
+export const useBearStore = create<BearStore>()(
   persist(
     (set, get) => ({
       bears: 0,
@@ -562,95 +83,17 @@ export const useBearStore = create(
     }),
     {
       name: 'food-storage',
+      storage: createJSONStorage(() => AsyncStorage),
     },
   ),
 )
 ```
 
-```ts
-// yourComponent.tsx
-
-import useStore from './useStore'
-import { useBearStore } from './stores/useBearStore'
-
-const bears = useStore(useBearStore, (state) => state.bears)
-```
-
-Credits: [This reply to an issue](https://github.com/pmndrs/zustand/issues/938#issuecomment-1481801942), which points to [this blog post](https://dev.to/abdulsamad/how-to-use-zustands-persist-middleware-in-nextjs-4lb5).
-
-## FAQ
-
-### How can I check if my store has been hydrated
-
-There are a few different ways to do this.
-
-You can use the [`onRehydrateStorage`](#onrehydratestorage)
-listener function to update a field in the store:
-
-```jsx
-const useBoundStore = create(
-  persist(
-    (set, get) => ({
-      // ...
-      _hasHydrated: false,
-      setHasHydrated: (state) => {
-        set({
-          _hasHydrated: state
-        });
-      }
-    }),
-    {
-      // ...
-      onRehydrateStorage: (state) => {
-        return () => state.setHasHydrated(true)
-      }
-    }
-  )
-);
-
-export default function App() {
-  const hasHydrated = useBoundStore(state => state._hasHydrated);
-
-  if (!hasHydrated) {
-    return <p>Loading...</p>
-  }
-
-  return (
-    // ...
-  );
-}
-```
-
-You can also create a custom `useHydration` hook:
-
-```js
-const useBoundStore = create(persist(...))
-
-const useHydration = () => {
-  const [hydrated, setHydrated] = useState(false)
-
-  useEffect(() => {
-    // Note: This is just in case you want to take into account manual rehydration.
-    // You can remove the following line if you don't need it.
-    const unsubHydrate = useBoundStore.persist.onHydrate(() => setHydrated(false))
-
-    const unsubFinishHydration = useBoundStore.persist.onFinishHydration(() => setHydrated(true))
-
-    setHydrated(useBoundStore.persist.hasHydrated())
-
-    return () => {
-      unsubHydrate()
-      unsubFinishHydration()
-    }
-  }, [])
-
-  return hydrated
-}
-```
-
 ### How can I use a custom storage engine
 
-If the storage you want to use does not match the expected API, you can create your own storage:
+If the storage you want to use does not match the expected API, you can create your own
+[`StateStorage`](../middlewares/persist.md#storage-types). For example, with IndexedDB through
+`idb-keyval`:
 
 ```ts
 import { create } from 'zustand'
@@ -673,7 +116,12 @@ const storage: StateStorage = {
   },
 }
 
-export const useBoundStore = create(
+type BearStore = {
+  bears: number
+  addABear: () => void
+}
+
+export const useBearStore = create<BearStore>()(
   persist(
     (set, get) => ({
       bears: 0,
@@ -687,9 +135,22 @@ export const useBoundStore = create(
 )
 ```
 
-If you're using a type that `JSON.stringify()` doesn't support, you'll need to write your own serialization/deserialization code. However, if this is tedious, you can use third-party libraries to serialize and deserialize different types of data.
+For a synchronous custom storage that keeps state in the URL, see
+[Persisting a state with custom storage](../middlewares/persist.md#persisting-a-state-with-custom-storage).
 
-For example, [Superjson](https://github.com/blitz-js/superjson) can serialize data along with its type, allowing the data to be parsed back to its original type upon deserialization.
+## Persist Maps, Sets, Dates and other non-JSON types
+
+`createJSONStorage` serializes with `JSON.stringify`, which doesn't support types such as `Map`,
+`Set`, `Date` or `RegExp`. You have three options:
+
+- Convert them with the `replacer` and `reviver` options of `createJSONStorage`, as shown in
+  [Troubleshooting](../middlewares/persist.md#map-set-or-date-values-come-back-as-empty-objects-or-strings-after-a-reload).
+- Use a library that serializes data along with its type.
+- Write your own [`PersistStorage`](../middlewares/persist.md#storage-types) that converts specific
+  fields.
+
+For example, [superjson](https://github.com/blitz-js/superjson) can serialize data along with its
+type, allowing the data to be parsed back to its original type upon deserialization:
 
 ```ts
 import superjson from 'superjson' // can use anything: serialize-javascript, devalue, etc.
@@ -724,7 +185,7 @@ const initialState: BearState = {
 
 export const useBearStore = create<BearState>()(
   persist(
-    (set) => ({
+    () => ({
       ...initialState,
       // ...
     }),
@@ -736,20 +197,178 @@ export const useBearStore = create<BearState>()(
 )
 ```
 
-### How can I rehydrate on storage event
-
-You can use the Persist API to create your own implementation,
-similar to the example below:
+Or, to convert a single field by hand, say a `Map` of `transactions`, turn it into an array when
+writing and back into a `Map` when reading:
 
 ```ts
-import type { Mutate, StoreApi } from 'zustand'
+import { create } from 'zustand'
+import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware'
 
-type StoreWithPersist = Mutate<StoreApi<State>, [['zustand/persist', unknown]]>
+type Transaction = { amount: number }
 
-export const withStorageDOMEvents = (store: StoreWithPersist) => {
+interface BearState {
+  transactions: Map<string, Transaction>
+}
+
+const storage: PersistStorage<BearState> = {
+  getItem: (name) => {
+    const str = localStorage.getItem(name)
+    if (!str) return null
+    const existingValue = JSON.parse(str)
+    return {
+      ...existingValue,
+      state: {
+        ...existingValue.state,
+        transactions: new Map(existingValue.state.transactions),
+      },
+    }
+  },
+  setItem: (name, newValue: StorageValue<BearState>) => {
+    // functions cannot be JSON encoded
+    const str = JSON.stringify({
+      ...newValue,
+      state: {
+        ...newValue.state,
+        transactions: Array.from(newValue.state.transactions.entries()),
+      },
+    })
+    localStorage.setItem(name, str)
+  },
+  removeItem: (name) => localStorage.removeItem(name),
+}
+
+export const useBearStore = create<BearState>()(
+  persist(() => ({ transactions: new Map<string, Transaction>() }), {
+    name: 'transactions-storage',
+    storage,
+  }),
+)
+```
+
+## Hydration and asynchronous storages
+
+To explain what the "cost" of asynchronous storages is, you need to understand what hydration is.
+
+In a nutshell, hydration is a process of retrieving persisted state from the storage and merging
+it with the current state.
+
+The `persist` middleware does two kinds of hydration: synchronous and asynchronous. If the given
+storage is synchronous (e.g., `localStorage`), hydration will be done synchronously. On the other
+hand, if the given storage is asynchronous (e.g., `AsyncStorage`), hydration will be done
+asynchronously.
+
+But what's the catch? With synchronous hydration, the Zustand store will already have been
+hydrated at its creation. In contrast, with asynchronous hydration, the Zustand store will be
+hydrated later on, in a microtask.
+
+Why does it matter? Asynchronous hydration can cause some unexpected behaviors. For instance, if
+you use Zustand in a React app, the store will **not** be hydrated at the initial render. In cases
+where your app depends on the persisted value at page load, you might want to wait until the store
+has been hydrated before showing anything. For example, your app might think the user is not
+logged in because it's the default, but in reality the store has not been hydrated yet.
+
+### How can I check if my store has been hydrated
+
+Use [`hasHydrated`, `onHydrate` and `onFinishHydration`](../middlewares/persist.md#persist-api),
+or set a flag from [`onRehydrateStorage`](../middlewares/persist.md#onrehydratestorage). Both
+approaches, with complete examples, are in
+[Troubleshooting](../middlewares/persist.md#the-ui-shows-the-default-state-first-then-jumps-to-the-persisted-state).
+
+## Usage in Next.js
+
+Next.js uses server-side rendering, and it will compare the rendered component on the server with
+the one rendered on client. But since you are using data from the browser to change your
+component, the two renders will differ and Next.js will throw a warning at you.
+
+The errors usually are:
+
+- Text content does not match server-rendered HTML
+- Hydration failed because the initial UI does not match what was rendered on the server
+- There was an error while hydrating. Because the error happened outside of a Suspense boundary,
+  the entire root will switch to client rendering
+
+One fix is to [skip the automatic hydration and rehydrate after mount](../middlewares/persist.md#hydration-mismatch-errors-with-server-side-rendering).
+Another is a custom hook that makes your components wait a render before using persisted data.
+
+Create a file with the following:
+
+```ts title="src/hooks/use-store.ts"
+import { useState, useEffect } from 'react'
+
+const useStore = <T, F>(
+  store: (callback: (state: T) => unknown) => unknown,
+  callback: (state: T) => F,
+) => {
+  const result = store(callback) as F
+  const [data, setData] = useState<F>()
+
+  useEffect(() => {
+    setData(result)
+  }, [result])
+
+  return data
+}
+
+export default useStore
+```
+
+The store itself does not need any change:
+
+```ts title="src/stores/use-bear-store.ts"
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type BearStore = {
+  bears: number
+  addABear: () => void
+}
+
+export const useBearStore = create<BearStore>()(
+  persist(
+    (set, get) => ({
+      bears: 0,
+      addABear: () => set({ bears: get().bears + 1 }),
+    }),
+    {
+      name: 'food-storage',
+    },
+  ),
+)
+```
+
+Now in your components, you will use the hook a little bit differently. The value is `undefined`
+during the first render:
+
+```tsx title="src/components/bear-counter.tsx"
+import useStore from '../hooks/use-store'
+import { useBearStore } from '../stores/use-bear-store'
+
+export function BearCounter() {
+  const bears = useStore(useBearStore, (state) => state.bears)
+
+  return <p>{bears ?? 0} bears</p>
+}
+```
+
+Credits: [This reply to an issue](https://github.com/pmndrs/zustand/issues/938#issuecomment-1481801942),
+which points to [this blog post](https://dev.to/abdulsamad/how-to-use-zustands-persist-middleware-in-nextjs-4lb5).
+
+## Rehydrate on storage events
+
+When the same app is open in several tabs, a tab doesn't see what another tab writes to
+`localStorage`. Listen to the browser's `storage` event and call
+[`rehydrate()`](../middlewares/persist.md#persist-api) when your key changes:
+
+```ts
+import { create, type Mutate, type StoreApi } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+type StoreWithPersist<T, U> = Mutate<StoreApi<T>, [['zustand/persist', U]]>
+
+export const withStorageDOMEvents = <T, U>(store: StoreWithPersist<T, U>) => {
   const storageEventCallback = (e: StorageEvent) => {
     if (e.key === store.persist.getOptions().name && e.newValue) {
-      store.persist.rehydrate()
+      void store.persist.rehydrate()
     }
   }
 
@@ -760,76 +379,20 @@ export const withStorageDOMEvents = (store: StoreWithPersist) => {
   }
 }
 
-const useBoundStore = create(persist(...))
-withStorageDOMEvents(useBoundStore)
-```
-
-### How do I use it with TypeScript
-
-Basic TypeScript usage doesn't require anything special
-except for writing `create<State>()(...)` instead of `create(...)`.
-
-```ts
-import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
-
-interface MyState {
+type BearStore = {
   bears: number
   addABear: () => void
 }
 
-export const useBearStore = create<MyState>()(
+export const useBearStore = create<BearStore>()(
   persist(
     (set, get) => ({
       bears: 0,
       addABear: () => set({ bears: get().bears + 1 }),
     }),
-    {
-      name: 'food-storage', // name of item in the storage (must be unique)
-      storage: createJSONStorage(() => sessionStorage), // (optional) by default the 'localStorage' is used
-      partialize: (state) => ({ bears: state.bears }),
-    },
+    { name: 'food-storage' },
   ),
 )
-```
 
-### How do I use it with Map and Set
-
-In order to persist object types such as `Map` and `Set`, they will need to be converted to JSON-serializable types such as an `Array` which can be done by defining a custom `storage` engine.
-
-Let's say your state uses `Map` to handle a list of `transactions`,
-then you can convert the `Map` into an `Array` in the `storage` prop which is shown below:
-
-```ts
-interface BearState {
-  // ...
-  transactions: Map<string, any>
-}
-
-  storage: {
-    getItem: (name) => {
-      const str = localStorage.getItem(name);
-      if (!str) return null;
-      const existingValue = JSON.parse(str);
-      return {
-        ...existingValue,
-        state: {
-          ...existingValue.state,
-          transactions: new Map(existingValue.state.transactions),
-        }
-      }
-    },
-    setItem: (name, newValue: StorageValue<BearState>) => {
-      // functions cannot be JSON encoded
-      const str = JSON.stringify({
-        ...newValue,
-        state: {
-          ...newValue.state,
-          transactions: Array.from(newValue.state.transactions.entries()),
-        },
-      })
-      localStorage.setItem(name, str)
-    },
-    removeItem: (name) => localStorage.removeItem(name),
-  },
+withStorageDOMEvents(useBearStore)
 ```

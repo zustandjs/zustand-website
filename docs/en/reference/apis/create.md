@@ -253,7 +253,7 @@ const usePositionStore = create<PositionStore>()(() => [0, 0])
 
 export default function MovingDot() {
   const [x, y] = usePositionStore()
-  const setPosition: typeof usePositionStore.setState = (nextPosition) => {
+  const setPosition = (nextPosition: PositionStore) => {
     usePositionStore.setState(nextPosition, true)
   }
   const position = { x, y }

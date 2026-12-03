@@ -269,7 +269,7 @@ const usePositionStore = createWithEqualityFn<PositionStore>()(() => [0, 0], sha
 export default function MovingDot() {
   const [x, y] = usePositionStore()
   const position = { x, y }
-  const setPosition: typeof usePositionStore.setState = (nextPosition) => {
+  const setPosition = (nextPosition: PositionStore) => {
     usePositionStore.setState(nextPosition, true)
   }
 

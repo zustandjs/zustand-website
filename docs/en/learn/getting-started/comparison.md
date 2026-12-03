@@ -190,7 +190,7 @@ const countReducer = (state: State, action: Action) => {
 const countStore = createStore(countReducer)
 
 const Component = () => {
-  const count = useSelector((state) => state.count)
+  const count = useSelector((state: State) => state.count)
   const dispatch = useDispatch()
   // ...
 }

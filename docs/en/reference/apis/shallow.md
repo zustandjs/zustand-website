@@ -58,6 +58,8 @@ When comparing primitive values like `string`s, `number`s, `boolean`s, and `BigI
 primitive values are compared by their actual value rather than by reference.
 
 ```ts
+import { shallow } from 'zustand/shallow'
+
 const stringLeft = 'John Doe'
 const stringRight = 'John Doe'
 
@@ -94,6 +96,8 @@ properties (`firstName`, `lastName`, and `age`) and their values are identical b
 and `objectRight`, so shallow considers them equal.
 
 ```ts
+import { shallow } from 'zustand/shallow'
+
 const objectLeft = {
   firstName: 'John',
   lastName: 'Doe',
@@ -120,6 +124,8 @@ and `setRight` are both instances of the Set object and contain the same element
 them equal.
 
 ```ts
+import { shallow } from 'zustand/shallow'
+
 const setLeft = new Set([1, 2, 3])
 const setRight = new Set([1, 2, 3])
 
@@ -138,6 +144,8 @@ the top-level properties (in this case, the maps themselves) are the same. Since
 considers them equal.
 
 ```ts
+import { shallow } from 'zustand/shallow'
+
 const mapLeft = new Map([
   [1, 'one'],
   [2, 'two'],
@@ -167,6 +175,8 @@ and even though their contents are identical, their references are different. Co
 sees them as different, resulting in `false`.
 
 ```ts
+import { shallow } from 'zustand/shallow'
+
 const objectLeft = {
   firstName: 'John',
   lastName: 'Doe',
@@ -206,6 +216,8 @@ If we remove the `address` property, the shallow comparison would work as expect
 top-level properties would be primitive values or references to the same values:
 
 ```ts
+import { shallow } from 'zustand/shallow'
+
 const objectLeft = {
   firstName: 'John',
   lastName: 'Doe',
@@ -241,6 +253,8 @@ Object.getPrototypeOf(a) === Object.getPrototypeOf(b)
 > the proto you pass in—which may not be `Object.prototype`.
 
 ```ts
+import { shallow } from 'zustand/shallow'
+
 const a = Object.create({}) // -> prototype is `{}`
 const b = {} // -> prototype is `Object.prototype`
 

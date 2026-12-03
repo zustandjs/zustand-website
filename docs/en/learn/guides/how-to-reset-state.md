@@ -9,8 +9,18 @@ The following pattern can be used to reset the state to its initial value.
 ```ts
 import { create } from 'zustand'
 
+type State = {
+  bears: number
+}
+
+type Actions = {
+  addBear: () => void
+  reset: () => void
+}
+
 const useSomeStore = create<State & Actions>()((set, get, store) => ({
-  // your code here
+  bears: 0,
+  addBear: () => set((state) => ({ bears: state.bears + 1 })),
   reset: () => {
     set(store.getInitialState())
   },

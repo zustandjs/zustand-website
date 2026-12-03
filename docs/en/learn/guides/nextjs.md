@@ -74,8 +74,7 @@ request.
 
 ## Initializing the store
 
-```ts
-// src/stores/counter-store.ts
+```ts title="src/stores/counter-store.ts"
 import { createStore } from 'zustand/vanilla'
 
 export type CounterState = {
@@ -106,8 +105,7 @@ export const createCounterStore = (initState: CounterState = defaultInitState) =
 
 Let's use the `createCounterStore` in our component and share it using a context provider.
 
-```tsx
-// src/providers/counter-store-provider.tsx
+```tsx title="src/providers/counter-store-provider.tsx"
 'use client'
 
 import { type ReactNode, createContext, useState, useContext } from 'react'
@@ -153,8 +151,7 @@ both architectures should be the same with slight differences related to each ar
 
 ### Pages Router
 
-```tsx
-// src/components/pages/home-page.tsx
+```tsx title="src/components/pages/home-page.tsx"
 import { useCounterStore } from '@/providers/counter-store-provider'
 
 export const HomePage = () => {
@@ -175,8 +172,7 @@ export const HomePage = () => {
 }
 ```
 
-```tsx
-// src/pages/_app.tsx
+```tsx title="src/pages/_app.tsx"
 import type { AppProps } from 'next/app'
 
 import { CounterStoreProvider } from '@/providers/counter-store-provider'
@@ -190,8 +186,7 @@ export default function App({ Component, pageProps }: AppProps) {
 }
 ```
 
-```tsx
-// src/pages/index.tsx
+```tsx title="src/pages/index.tsx"
 import { HomePage } from '@/components/pages/home-page'
 
 export default function Home() {
@@ -203,8 +198,7 @@ export default function Home() {
 > at page (route) component level. Try not to use this if you do not need to create
 > a store per route.
 
-```tsx
-// src/pages/index.tsx
+```tsx title="src/pages/index.tsx"
 import { CounterStoreProvider } from '@/providers/counter-store-provider'
 import { HomePage } from '@/components/pages/home-page'
 
@@ -219,8 +213,7 @@ export default function Home() {
 
 ### App Router
 
-```tsx
-// src/components/pages/home-page.tsx
+```tsx title="src/components/pages/home-page.tsx"
 'use client'
 
 import { useCounterStore } from '@/providers/counter-store-provider'
@@ -243,8 +236,7 @@ export const HomePage = () => {
 }
 ```
 
-```tsx
-// src/app/layout.tsx
+```tsx title="src/app/layout.tsx"
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
@@ -273,8 +265,7 @@ export default function RootLayout({
 }
 ```
 
-```tsx
-// src/app/page.tsx
+```tsx title="src/app/page.tsx"
 import { HomePage } from '@/components/pages/home-page'
 
 export default function Home() {
@@ -286,8 +277,7 @@ export default function Home() {
 > at page (route) component level. Try not to use this if you do not need to create
 > a store per route.
 
-```tsx
-// src/app/page.tsx
+```tsx title="src/app/page.tsx"
 import { CounterStoreProvider } from '@/providers/counter-store-provider'
 import { HomePage } from '@/components/pages/home-page'
 

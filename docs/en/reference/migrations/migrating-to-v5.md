@@ -181,6 +181,10 @@ store.setState({}, true) // Error
 If the value of the `replace` flag is dynamic and determined at runtime, you might face issues. To handle this, you can use a workaround by annotating the `replace` parameter with the parameters of the `setState` function:
 
 ```ts
+import { createStore } from 'zustand/vanilla'
+
+const store = createStore<{ bears: number }>()(() => ({ bears: 0 }))
+
 const replaceFlag = Math.random() > 0.5
 const args = [{ bears: 5 }, replaceFlag] as Parameters<typeof store.setState>
 store.setState(...args)

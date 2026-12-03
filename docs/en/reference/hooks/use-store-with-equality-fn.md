@@ -26,6 +26,9 @@ const someState = useStoreWithEqualityFn(store, selectorFn, equalityFn)
   - [Using scoped (non-global) vanilla store in React](#using-scoped-non-global-vanilla-store-in-react)
   - [Using dynamic scoped (non-global) vanilla stores in React](#using-dynamic-scoped-non-global-vanilla-stores-in-react)
 - [Troubleshooting](#troubleshooting)
+  - [I get "Cannot find module 'use-sync-external-store/shim/with-selector'"](#i-get-cannot-find-module-use-sync-external-storeshimwith-selector)
+  - [My component re-renders on every store update even though the selected values didn't change](#my-component-re-renders-on-every-store-update-even-though-the-selected-values-didnt-change)
+  - [My component doesn't re-render after I update the state, or my state resets on every render](#my-component-doesnt-re-render-after-i-update-the-state-or-my-state-resets-on-every-render)
 
 ## Types
 
@@ -414,6 +417,8 @@ First, let's set up a store that will hold the position of the dot on the screen
 store to manage `x` and `y` coordinates and provide an action to update these coordinates.
 
 ```ts
+import { createStore } from 'zustand'
+
 type PositionStoreState = { position: { x: number; y: number } }
 
 type PositionStoreActions = {
@@ -614,6 +619,8 @@ First, we'll create a factory function that generates a store for managing the c
 Each tab will have its own instance of this store.
 
 ```ts
+import { createStore } from 'zustand'
+
 type CounterState = {
   count: number
 }
@@ -893,4 +900,86 @@ export default function App() {
 
 ## Troubleshooting
 
-TBD
+### I get "Cannot find module 'use-sync-external-store/shim/with-selector'"
+
+`zustand/traditional` imports `useSyncExternalStoreWithSelector` from the `use-sync-external-store`
+package. Zustand lists it as an optional peer dependency, so most package managers don't install it
+for you, and the build or test run fails with an error such as
+`Cannot find module 'use-sync-external-store/shim/with-selector'` or
+`Could not resolve "use-sync-external-store/shim/with-selector.js"`.
+
+Install it next to `zustand`:
+
+```sh
+npm install use-sync-external-store
+```
+
+If you only need `useStore`, import it from `zustand` instead: it uses React's built-in
+`useSyncExternalStore` and needs no extra package.
+
+### My component re-renders on every store update even though the selected values didn't change
+
+Unlike [`useStore`](./use-store.md#i-get-maximum-update-depth-exceeded-or-the-result-of-getsnapshot-should-be-cached),
+`useStoreWithEqualityFn` caches the selector result for the current state, so a selector that
+returns a new object doesn't cause an infinite loop. But without an equality function, the new
+result is compared with the previous one using `Object.is`. After **any** state update the selector
+builds a new object, the comparison fails, and the component re-renders, even when the values it
+uses are the same.
+
+```tsx
+// Re-renders whenever anything in the store changes
+const { x, y } = useStoreWithEqualityFn(positionStore, (state) => ({
+  x: state.position.x,
+  y: state.position.y,
+}))
+```
+
+Pass an equality function as the third argument. [`shallow`](../apis/shallow.md) works for
+selectors that return an object or array of top-level values:
+
+```tsx
+import { createStore } from 'zustand'
+import { shallow } from 'zustand/shallow'
+import { useStoreWithEqualityFn } from 'zustand/traditional'
+
+type PositionStore = {
+  position: { x: number; y: number }
+  color: string
+  setColor: (color: string) => void
+}
+
+const positionStore = createStore<PositionStore>()((set) => ({
+  position: { x: 0, y: 0 },
+  color: 'red',
+  setColor: (color) => set({ color }),
+}))
+
+function Coordinates() {
+  // Re-renders only when x or y change, not when color changes
+  const { x, y } = useStoreWithEqualityFn(
+    positionStore,
+    (state) => ({ x: state.position.x, y: state.position.y }),
+    shallow,
+  )
+
+  return (
+    <p>
+      {x}, {y}
+    </p>
+  )
+}
+```
+
+`shallow` only compares top-level values. If the selector returns nested objects that are recreated
+on every update, see
+[Comparing objects returns `false` even if they are identical](../apis/shallow.md#comparing-objects-returns-false-even-if-they-are-identical).
+
+### My component doesn't re-render after I update the state, or my state resets on every render
+
+These problems have the same causes and fixes as with `useStore`: see
+[My component doesn't re-render after I update the state](./use-store.md#my-component-doesnt-re-render-after-i-update-the-state)
+and
+[My state resets on every render, or updates seem to do nothing](./use-store.md#my-state-resets-on-every-render-or-updates-seem-to-do-nothing).
+An equality function doesn't help with the first one: if an action mutates an object in place, the
+previous and next selections are the same reference, so any equality function reports them as
+equal.

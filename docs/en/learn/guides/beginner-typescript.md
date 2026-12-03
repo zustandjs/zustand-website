@@ -25,8 +25,7 @@ Here we describe state and actions using a TypeScript interface. The `<BearState
 This means if you forget a field or use the wrong type, TypeScript will complain. Unlike plain JavaScript, this guarantees type-safe state management.
 The `create` function uses the curried form, which results in a store of type `UseBoundStore<StoreApi<BearState>>`.
 
-```ts
-// store.ts
+```ts title="store.ts"
 import { create } from 'zustand'
 
 // Define types for state & actions
@@ -49,7 +48,7 @@ export const useBearStore = create<BearState>()((set) => ({
 Inside components, you can read state and call actions. Selectors `(s) => s.bears` subscribe to only what you need.
 This reduces re-renders and improves performance. JavaScript can do this too, but with TypeScript your IDE autocompletes state fields.
 
-```tsx
+```tsx title="bear-counter.tsx"
 import { useBearStore } from './store'
 
 function BearCounter() {
@@ -99,15 +98,16 @@ function ResetZoo() {
 Zustand provides a built-in helper called `ExtractState`. This is useful for tests, utility functions, or component props.
 It returns the full type of your store's state and actions without having to manually redefine them. Extracting the Store type:
 
-```ts
-// store.ts
+```ts title="store.ts"
 import { create, type ExtractState } from 'zustand'
+import { combine } from 'zustand/middleware'
 
-export const useBearStore = create((set) => ({
-  bears: 3,
-  food: 'honey',
-  increase: (by: number) => set((s) => ({ bears: s.bears + by })),
-}))
+// `combine` infers the state type, so no interface is written by hand
+export const useBearStore = create(
+  combine({ bears: 3, food: 'honey' }, (set) => ({
+    increase: (by: number) => set((s) => ({ bears: s.bears + by })),
+  })),
+)
 
 // Extract the type of the whole store state
 export type BearState = ExtractState<typeof useBearStore>
@@ -115,8 +115,7 @@ export type BearState = ExtractState<typeof useBearStore>
 
 Using extracted type in tests:
 
-```ts
-// store.test.ts
+```ts title="store.test.ts"
 import { useBearStore, type BearState } from './store'
 
 test('should reset store', () => {
@@ -127,8 +126,7 @@ test('should reset store', () => {
 
 and in utility function:
 
-```ts
-// util.ts
+```ts title="util.ts"
 import { useBearStore, type BearState } from './store'
 
 function logBearState(state: BearState) {

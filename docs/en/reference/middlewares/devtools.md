@@ -199,7 +199,12 @@ When a store is no longer needed, you can clean up the Redux DevTools connection
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 
-const useStore = create(
+type CounterStore = {
+  count: number
+  increment: () => void
+}
+
+const useStore = create<CounterStore>()(
   devtools((set) => ({
     count: 0,
     increment: () => set((state) => ({ count: state.count + 1 })),

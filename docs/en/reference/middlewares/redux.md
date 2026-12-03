@@ -19,6 +19,9 @@ const nextStateCreatorFn = redux(reducerFn, initialState)
 - [Usage](#usage)
   - [Updating state through actions and reducers](#updating-state-through-actions-and-reducers)
 - [Troubleshooting](#troubleshooting)
+  - [`Property 'dispatch' is missing` when passing a type to `createStore`](#property-dispatch-is-missing-when-passing-a-type-to-createstore)
+  - [`dispatch` accepts any action](#dispatch-accepts-any-action)
+  - [Actions don't show up in Redux DevTools](#actions-dont-show-up-in-redux-devtools)
 
 ## Types
 
@@ -160,4 +163,85 @@ Here's the `html` code:
 
 ## Troubleshooting
 
-TBD
+### `Property 'dispatch' is missing` when passing a type to `createStore`
+
+`redux` adds a `dispatch` function to the state, so the state type you pass to `createStore<T>()` or
+`create<T>()` must include it. Passing only the reducer's state type fails:
+
+```ts
+const personStore = createStore<PersonStoreState>()(
+  redux(personStoreReducer, personStoreInitialState), // Error: Property 'dispatch' is missing
+)
+```
+
+Either add `dispatch` to the store type, as the [usage example](#updating-state-through-actions-and-reducers)
+does, or leave out the type parameter and let `redux` infer it from the reducer:
+
+```ts
+import { createStore } from 'zustand/vanilla'
+import { redux } from 'zustand/middleware'
+
+type CounterState = { count: number }
+
+type CounterAction = { type: 'counter/increment' } | { type: 'counter/add'; amount: number }
+
+const counterReducer = (state: CounterState, action: CounterAction): CounterState => {
+  switch (action.type) {
+    case 'counter/increment':
+      return { count: state.count + 1 }
+    case 'counter/add':
+      return { count: state.count + action.amount }
+    default:
+      return state
+  }
+}
+
+// The state type is inferred from the reducer and includes `dispatch`
+const counterStore = createStore(redux(counterReducer, { count: 0 }))
+
+counterStore.dispatch({ type: 'counter/add', amount: 2 })
+counterStore.getState().dispatch({ type: 'counter/increment' })
+```
+
+### `dispatch` accepts any action
+
+The action type of `dispatch` is inferred from the reducer's `action` parameter. If you type it as
+`{ type: string }` (or leave it loose), `dispatch` accepts any action and typos in action types go
+unnoticed. Annotate the parameter with a union of your actions, like `CounterAction` above. Then
+`counterStore.dispatch({ type: 'counter/reset' })` is a type error, and `action.amount` is only
+available in the `'counter/add'` branch of the reducer.
+
+### Actions don't show up in Redux DevTools
+
+`redux` doesn't connect to Redux DevTools by itself. Wrap it with the
+[`devtools`](./devtools.md) middleware: every `dispatch` is then logged with its action as the
+action name, and you can dispatch actions as JSON (for example `{ "type": "counter/increment" }`)
+from the Dispatch panel of the extension.
+
+```ts
+import { createStore } from 'zustand/vanilla'
+import { devtools, redux } from 'zustand/middleware'
+
+type CounterState = { count: number }
+
+type CounterAction = { type: 'counter/increment' } | { type: 'counter/decrement' }
+
+const counterReducer = (state: CounterState, action: CounterAction): CounterState => {
+  switch (action.type) {
+    case 'counter/increment':
+      return { count: state.count + 1 }
+    case 'counter/decrement':
+      return { count: state.count - 1 }
+    default:
+      return state
+  }
+}
+
+const counterStore = createStore(devtools(redux(counterReducer, { count: 0 }), { name: 'Counter' }))
+
+counterStore.dispatch({ type: 'counter/increment' })
+```
+
+> [!NOTE]
+> The action dropdown of the Dispatch panel isn't supported with the `redux` middleware. Type the
+> action as JSON instead.
