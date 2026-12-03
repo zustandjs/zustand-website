@@ -88,3 +88,10 @@ const useReduxStore = create(redux(reducer, initialState))
 ```
 
 Another way to update the store could be through functions wrapping the state functions. These could also handle side effects of actions, for example, HTTP calls. To read, update, or subscribe to a store outside of React components, see [Practice with no store actions](./practice-with-no-store-actions.md) and [Subscribing to state updates](../../reference/apis/create.md#subscribing-to-state-updates).
+
+## See also
+
+- [Practice with no store actions](./practice-with-no-store-actions.md): actions defined outside the store.
+- [`redux`](../../reference/middlewares/redux.md): the middleware used in the Redux-like example.
+- [`devtools`](../../reference/middlewares/devtools.md): inspecting and dispatching actions in Redux DevTools.
+- [Comparison](../getting-started/comparison.md): how Zustand compares to Redux.

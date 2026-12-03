@@ -55,3 +55,9 @@ export const create = (<T>() => {
 
 - Basic: https://stackblitz.com/edit/zustand-how-to-reset-state-basic
 - Advanced: https://stackblitz.com/edit/zustand-how-to-reset-state-advanced
+
+## See also
+
+- [Immutable state and merging](./immutable-state-and-merging.md): the `replace` flag of `set`.
+- [Testing](./testing.md): resetting every store between tests.
+- [Slices pattern](./slices-pattern.md): combining slices into one store.

@@ -1338,3 +1338,9 @@ Congratulations! You've created a tic-tac-toe game that:
 - Allows players to review a game's history and see previous versions of a game's board.
 
 Nice work! We hope you now feel like you have a decent grasp of how React and Zustand work.
+
+## See also
+
+- [Introduction](../getting-started/introduction.md): the basics of Zustand.
+- [Updating state](./updating-state.md): more on `set` and nested state.
+- [Beginner TypeScript guide](./beginner-typescript.md): the same ideas with types.

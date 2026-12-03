@@ -137,3 +137,9 @@ For a working example of this, see the [CodeSandbox](https://codesandbox.io/s/zu
 - [react-hooks-global-state](https://github.com/dai-shi/react-hooks-global-state)
 - [zustood](https://github.com/udecode/zustood)
 - [@davstack/store](https://github.com/DawidWraga/davstack)
+
+## See also
+
+- [Prevent re-renders with useShallow](./prevent-rerenders-with-use-shallow.md): selecting several values at once.
+- [`create`](../../reference/apis/create.md): the API the selectors wrap.
+- [Advanced TypeScript guide](./advanced-typescript.md#bounded-usestore-hook-for-vanilla-stores): a typed hook for vanilla stores.

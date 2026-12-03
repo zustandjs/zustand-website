@@ -3,6 +3,10 @@ title: Slices pattern
 description: Split a large Zustand store into smaller, composable slices and combine them into one bound store.
 ---
 
+As a store grows, you can split it into slices: functions that each create part of the state and
+its actions. This guide shows how to combine slices into one store, where to apply middleware,
+and where to find the TypeScript version.
+
 ## Slicing the store into smaller stores
 
 Your store can become bigger and bigger and tougher to maintain as you add more features.
@@ -118,3 +122,9 @@ Please keep in mind you should only apply middleware in the combined store. Appl
 ## Usage with TypeScript
 
 A detailed guide on how to use the slices pattern in Zustand with TypeScript can be found [here](./advanced-typescript.md#slices-pattern).
+
+## See also
+
+- [Advanced TypeScript guide](./advanced-typescript.md#slices-pattern): typing slices.
+- [How to reset state](./how-to-reset-state.md): resetting several slices at once.
+- [`devtools`](../../reference/middlewares/devtools.md): naming actions from each slice.
