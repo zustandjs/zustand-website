@@ -57,3 +57,9 @@ To disable the merging behavior, you can specify a `replace` boolean value for `
 ```js
 set((state) => newState, true)
 ```
+
+## See also
+
+- [Updating state](./updating-state.md): more ways to update nested state.
+- [Maps and sets usage](./maps-and-sets-usage.md): updating `Map` and `Set` values.
+- [`immer`](../../reference/middlewares/immer.md): writing updates as mutations.

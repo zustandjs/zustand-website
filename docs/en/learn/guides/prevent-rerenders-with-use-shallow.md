@@ -61,3 +61,9 @@ export const BearNames = () => {
 ```
 
 Now they can all order other meals without causing unnecessary re-renders of our `BearNames` component.
+
+## See also
+
+- [`useShallow`](../../reference/hooks/use-shallow.md): the API reference.
+- [`shallow`](../../reference/apis/shallow.md): the comparison function behind it.
+- [Auto-generating selectors](./auto-generating-selectors.md): one hook per property.

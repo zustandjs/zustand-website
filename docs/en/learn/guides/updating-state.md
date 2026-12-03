@@ -3,6 +3,10 @@ title: Updating state
 description: Update flat and deeply nested Zustand state immutably with set, Immer, optics-ts, or Ramda.
 ---
 
+Zustand merges the object you pass to `set` into the current state, one level deep. This guide
+shows how to update flat state, and several ways to update deeply nested state: by hand with
+spreads, or with Immer, optics-ts or Ramda.
+
 ## Flat updates
 
 Updating state with Zustand is simple! Call the provided `set` function with
@@ -139,3 +143,9 @@ Both Ramda and optics-ts also work with types.
 ### Demo
 
 https://stackblitz.com/edit/vitejs-vite-j6bjdygu
+
+## See also
+
+- [Immutable state and merging](./immutable-state-and-merging.md): how `set` merges state.
+- [Maps and sets usage](./maps-and-sets-usage.md): updating `Map` and `Set` values.
+- [`immer`](../../reference/middlewares/immer.md): the Immer middleware.

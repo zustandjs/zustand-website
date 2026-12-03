@@ -3,6 +3,11 @@ title: Advanced TypeScript guide
 description: Advanced TypeScript patterns for Zustand, including middleware typing, mutators, and slices.
 ---
 
+This guide covers the TypeScript side of Zustand beyond the basics: why `create` is curried,
+how middleware changes a store's type, how to write your own typed middleware, and recipes for
+slices and vanilla stores. If you're new to Zustand with TypeScript, start with the
+[Beginner TypeScript guide](./beginner-typescript.md).
+
 ## Basic usage
 
 The difference when using TypeScript is that instead of writing `create(...)`, you have to write `create<T>()(...)` (notice the extra parentheses `()` too along with the type parameter) where `T` is the type of the state to annotate it. For example:
@@ -516,3 +521,9 @@ const useBearStore = createBoundedUseStore(bearStore)
 - `subscribeWithSelector` — `["zustand/subscribeWithSelector", never]`
 - `redux` — `["zustand/redux", YourAction]`
 - `combine` — no mutator as `combine` does not mutate the store
+
+## See also
+
+- [Beginner TypeScript guide](./beginner-typescript.md): typing stores, selectors and middleware step by step.
+- [Slices pattern](./slices-pattern.md): splitting a store into slices.
+- [Auto-generating selectors](./auto-generating-selectors.md): typed selector hooks for every property.

@@ -140,3 +140,8 @@ Without type hints, TypeScript infers `never[]` which prevents adding items late
 ## Demos
 
 Basic: https://stackblitz.com/edit/vitejs-vite-5cu5ddvx
+
+## See also
+
+- [Immutable state and merging](./immutable-state-and-merging.md): why updates must create new values.
+- [Updating state](./updating-state.md): updating nested state.

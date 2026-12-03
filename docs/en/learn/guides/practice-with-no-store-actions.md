@@ -43,3 +43,8 @@ This has a few advantages:
 - It facilitates code splitting.
 
 While this pattern doesn't offer any downsides, some may prefer colocating due to its encapsulated nature.
+
+## See also
+
+- [Flux-inspired practice](./flux-inspired-practice.md): the recommended patterns, with actions in the store.
+- [`create`](../../reference/apis/create.md): `getState`, `setState` and `subscribe`.

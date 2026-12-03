@@ -193,3 +193,9 @@ export function App() {
   )
 }
 ```
+
+## See also
+
+- [Setup with Next.js](./nextjs.md): a store per request in the App Router and Pages Router.
+- [SSR and hydration](./ssr-and-hydration.md): the same pattern with server rendering.
+- [`createStore`](../../reference/apis/create-store.md) and [`useStore`](../../reference/hooks/use-store.md): the APIs used in this guide.

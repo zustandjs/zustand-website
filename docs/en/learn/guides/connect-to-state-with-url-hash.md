@@ -3,6 +3,10 @@ title: Connect to state with URL
 description: Sync Zustand store state with the URL hash or query parameters using a custom persist storage.
 ---
 
+The [`persist`](../../reference/middlewares/persist.md) middleware can save a store anywhere you
+can read and write strings, including the URL. This guide shows two custom storages: one that keeps
+the state in the URL hash, and one that keeps it in the query string so a link can share it.
+
 ## Connect State with URL Hash
 
 If you want to connect the state of a store to the URL hash, you can create your own hash storage.
@@ -156,3 +160,8 @@ The generated URL would look like (here without any encoding, for readability):
 
 - Hash: https://stackblitz.com/edit/vitejs-vite-9vg24prg
 - Query: https://stackblitz.com/edit/vitejs-vite-hyc97ynf
+
+## See also
+
+- [`persist`](../../reference/middlewares/persist.md): all options, including custom storage.
+- [Persisting store data](../../reference/integrations/persisting-store-data.md): more storage examples.

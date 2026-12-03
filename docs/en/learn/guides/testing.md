@@ -3,6 +3,9 @@ title: Testing
 description: How to set up Jest or Vitest to test React components and Zustand stores, resetting stores between tests.
 ---
 
+This guide shows how to set up Jest or Vitest for components and stores that use Zustand, how to
+reset every store between tests so they don't share state, and how to test components and stores.
+
 ## Setting Up a Test Environment
 
 ### Test Runners
@@ -657,3 +660,8 @@ const renderCounterWithContext = (store: CounterStoreApi) => {
 
 - Jest: https://stackblitz.com/edit/jest-zustand
 - Vitest: https://stackblitz.com/edit/vitest-zustand
+
+## See also
+
+- [How to reset state](./how-to-reset-state.md): resetting stores in your app.
+- [Initialize state with props](./initialize-state-with-props.md): stores you can create fresh for each test.

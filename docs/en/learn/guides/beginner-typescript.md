@@ -369,3 +369,9 @@ function Zoo() {
 Zustand together with TypeScript provides a balance: you keep the simplicity of small, minimalistic stores, while gaining the safety of strong typing.
 You don't need boilerplate or complex patterns - state and actions live side by side, fully typed, and ready to use.
 Start with a basic store to learn the pattern, then expand gradually: use `combine` for cleaner inference, `persist` for storage, and `devtools` for debugging.
+
+## See also
+
+- [Advanced TypeScript guide](./advanced-typescript.md): middleware typing, mutators and custom middleware.
+- [Slices pattern](./slices-pattern.md): splitting a typed store into slices.
+- [`combine`](../../reference/middlewares/combine.md): inferring the store type from the initial state.

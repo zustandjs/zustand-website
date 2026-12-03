@@ -23,3 +23,8 @@ const nonReactCallback = () => {
 ```
 
 More details: https://github.com/pmndrs/zustand/issues/302
+
+## See also
+
+- [Practice with no store actions](./practice-with-no-store-actions.md): calling actions outside components.
+- [`create`](../../reference/apis/create.md): `getState` and `setState`.
