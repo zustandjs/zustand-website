@@ -379,3 +379,98 @@ export const todoStore = createStore<TodoStore>()(
   })),
 )
 ```
+
+### Exporting a store fails with `TS2742`, `TS4023` or `TS7056`
+
+With `declaration` enabled in your `tsconfig.json`, for example in a library, TypeScript writes the
+type of every exported value into a `.d.ts` file. If you don't annotate a store created with
+`immer`, TypeScript has to infer that type, which includes Immer's `WritableDraft` and the types of
+your state. That fails when TypeScript can't name one of those types from the exporting file,
+which is common with pnpm's non-hoisted `node_modules`, or when the type is too large to write
+out:
+
+```plaintext
+TS2742: The inferred type of 'useCounterStore' cannot be named without a reference to '.pnpm/...'. This is likely not portable. A type annotation is necessary.
+TS4023: Exported variable 'useCounterStore' has or is using name 'WritableDraft' from external module "..." but cannot be named.
+TS7056: The inferred type of this node exceeds the maximum length the compiler will serialize. An explicit type annotation is needed.
+```
+
+Annotate the store so TypeScript doesn't have to infer its type, and add a bare
+`import 'zustand/middleware/immer'`:
+
+```ts
+// Keeps the `zustand/immer` mutator in the emitted `.d.ts`
+import 'zustand/middleware/immer'
+import { create, type Mutate, type StoreApi, type UseBoundStore } from 'zustand'
+import { immer } from 'zustand/middleware/immer'
+
+type CounterStore = {
+  count: number
+  increment: () => void
+}
+
+export type UseCounterStore = UseBoundStore<
+  Mutate<StoreApi<CounterStore>, [['zustand/immer', never]]>
+>
+
+export const useCounterStore: UseCounterStore = create<CounterStore>()(
+  immer((set) => ({
+    count: 0,
+    increment: () =>
+      set((state) => {
+        state.count++
+      }),
+  })),
+)
+```
+
+- `Mutate<StoreApi<CounterStore>, [['zustand/immer', never]]>` is the store with the
+  [mutator](#mutator) of `immer` applied. `UseBoundStore` turns it into the hook that `create`
+  returns. For a store made with `createStore`, use the `Mutate<...>` type alone.
+- The bare import is what keeps the type working in other packages. `immer` is only used as a
+  value, so TypeScript leaves its import out of the `.d.ts`. Without an import of
+  `zustand/middleware/immer`, the `.d.ts` doesn't load the `zustand/immer` mutator, and code that
+  imports your store sees its type as `never`. A bare import is always kept in the `.d.ts`, and it
+  adds no code, because the file already imports `immer` from the same module. Type-only forms such
+  as `import type {} from '...'` or `/// <reference types="..." />` are dropped from the `.d.ts`, so
+  they don't work here.
+
+When you combine middleware, list one mutator per middleware, starting from the outermost one, and
+add a bare import for each module they come from:
+
+```ts
+import 'zustand/middleware'
+import 'zustand/middleware/immer'
+import { create, type Mutate, type StoreApi, type UseBoundStore } from 'zustand'
+import { devtools } from 'zustand/middleware'
+import { immer } from 'zustand/middleware/immer'
+
+type CounterStore = {
+  count: number
+  increment: () => void
+}
+
+export type UseCounterStore = UseBoundStore<
+  Mutate<StoreApi<CounterStore>, [['zustand/devtools', never], ['zustand/immer', never]]>
+>
+
+export const useCounterStore: UseCounterStore = create<CounterStore>()(
+  devtools(
+    immer((set) => ({
+      count: 0,
+      increment: () =>
+        set(
+          (state) => {
+            state.count++
+          },
+          undefined,
+          'counter/increment',
+        ),
+    })),
+  ),
+)
+```
+
+See the
+[mutators reference](../../learn/guides/advanced-typescript.md#middleware-and-their-mutators-reference)
+for the mutator of each middleware.
