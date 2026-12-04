@@ -430,7 +430,10 @@ export const useCounterStore: UseCounterStore = create<CounterStore>()(
 - The bare import is what keeps the type working in other packages. `immer` is only used as a
   value, so TypeScript leaves its import out of the `.d.ts`. Without an import of
   `zustand/middleware/immer`, the `.d.ts` doesn't load the `zustand/immer` mutator, and code that
-  imports your store sees its type as `never`. A bare import is always kept in the `.d.ts`.
+  imports your store sees its type as `never`. A bare import is always kept in the `.d.ts`, and it
+  adds no code, because the file already imports `immer` from the same module. Type-only forms such
+  as `import type {} from '...'` or `/// <reference types="..." />` are dropped from the `.d.ts`, so
+  they don't work here.
 
 When you combine middleware, list one mutator per middleware, starting from the outermost one, and
 add a bare import for each module they come from:
