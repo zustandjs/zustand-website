@@ -21,10 +21,12 @@ const useSomeStore = create<State & Actions>()((set, get, store) => ({
   bears: 0,
   addBear: () => set((state) => ({ bears: state.bears + 1 })),
   reset: () => {
-    set(store.getInitialState())
+    set(store.getInitialState(), true)
   },
 }))
 ```
+
+The second argument replaces the current state, so fields added after initialization are removed. The initial state includes the store’s actions.
 
 Resetting multiple stores at once:
 
