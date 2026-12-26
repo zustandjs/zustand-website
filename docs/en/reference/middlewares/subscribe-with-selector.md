@@ -180,6 +180,11 @@ const unsubscribe = themeStore.subscribe(
 
 Call `unsubscribe()` when you no longer need the listener.
 
+The initial callback runs before the listener is registered. If it updates the store, that
+subscription misses the update, and the next notification compares against the selected value
+from before the initial callback. If initialization needs to write to the store, subscribe without
+`fireImmediately` first, then run the initialization separately.
+
 ### `Expected 1 arguments, but got 2` when calling `subscribe`
 
 The `subscribe(selector, listener, options)` overload only exists on stores created with the
