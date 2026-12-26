@@ -247,8 +247,9 @@ store.persist: {
 - `setOptions(options)`: Merges `options` into the current options. For example, change the key
   with `setOptions({ name: 'new-name' })` or the storage with
   `setOptions({ storage: createJSONStorage(() => sessionStorage) })`.
-- `clearStorage()`: Removes the item stored under [`name`](#name). The in-memory state is not
-  changed.
+- `clearStorage()`: Asks storage to remove the item at [`name`](#name). It discards pending
+  hydration results without resetting the in-memory state. It returns `void`, even when the
+  storage's `removeItem` is asynchronous.
 - `rehydrate()`: Reads the storage and hydrates the store again. Returns a native `Promise` that
   resolves when hydration has finished, so `await`, `.then()`, `.catch()` and `.finally()` all
   work. With a synchronous storage and migration, the state is restored and hydration listeners
