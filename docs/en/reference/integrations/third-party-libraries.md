@@ -74,6 +74,7 @@ This can be done using third-party libraries created by the community.
 - [zustand-slices](https://github.com/zustandjs/zustand-slices) — A slice utility for Zustand.
 - [zustand-store-addons](https://github.com/Diablow/zustand-store-addons) — React state management addons for Zustand.
 - [zustand-sync-tabs](https://github.com/mayank1513/zustand-sync-tabs) — Zustand middleware to easily sync Zustand state between tabs/windows/iframes with same origin.
+- [zustand-unirate](https://github.com/UniRate-API/zustand-unirate) — Zero-dependency Zustand v4/v5 store slice for currency exchange rates from the [UniRate API](https://unirateapi.com/): fetch with a TTL cache, convert between currencies.
 - [zustand-utils](https://www.npmjs.com/package/zustand-utils) — Utilities for Zustand — a `createContext` replacement, a devtools wrapper, and a store-updater factory function.
 - [zustand-valtio](https://github.com/zustandjs/zustand-valtio) — A sweet combination of Zustand and Valtio.
 - [zustand-vue](https://github.com/AwesomeDevin/zustand-vue) — State management for Vue (Vue3 / Vue2) based on Zustand.
