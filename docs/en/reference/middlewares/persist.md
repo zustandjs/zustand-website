@@ -228,8 +228,12 @@ useful in server-rendered apps, where you want to hydrate only after the first c
 
 ### Persist API
 
-A store created with `persist` has a `persist` property. You can use it from inside or outside of
-a React component (for example `useBoundStore.persist.rehydrate()`).
+When storage is available, a store created with `persist` has a `persist` property. You can use
+it from inside or outside of a React component (for example `useBoundStore.persist.rehydrate()`).
+
+If storage is unavailable when the store is created (for example, the default `localStorage`
+on the server), the store still works in memory, but the `persist` property is not attached.
+`skipHydration` skips automatic hydration when storage is available; it does not provide storage.
 
 ```ts
 store.persist: {
